@@ -150,7 +150,7 @@ $('go').onclick=start;$('again').onclick=start;$('chg').onclick=menu;$('mu').onc
 function showMenu(){document.querySelectorAll('.card').forEach(e=>{const k=e.dataset.k,a=k==sel,b=two&&k==sel2;e.setAttribute('aria-pressed',a||b);e.querySelector('.bdg').innerHTML=two?(a?'<s>P1</s>':'')+(b?'<s>P2</s>':''):''});
  [...$('md').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==+two));[...$('pp').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==who));$('pp').hidden=!two;$('lv').hidden=two;
  $('help').innerHTML=two?'<b>Player 1:</b> A/D move, W jump, S down, F light, G heavy, H dodge, R swap weapon.<br><b>Player 2:</b> arrow keys move and jump, J light, K heavy, L dodge, I swap weapon.<br>Hold heavy to charge. Weapons fall from the sky: walk into one to grab it.'
- :coarse?'Walk into a falling weapon to grab it. Hold Heavy to charge. Stick down + attack does a low move. 2 Players needs a computer keyboard.'
+ :coarse?'Walk into a falling weapon to grab it. Push the stick up to jump, again in the air for a double jump. Hold Heavy to charge. Stick down + attack does a low move. 2 Players needs a computer keyboard.'
  :'Weapons fall from the sky: walk into one to grab it. It breaks when its bar runs out. A/D move, W jump, S down, J light, K heavy (hold to charge), L dodge, E swap weapon. Knock your opponent off the stage.'}
 [...$('md').children].forEach((e,i)=>e.onclick=()=>{two=!!i;who=0;if(sel==sel2)sel2=Object.keys(CHARS).find(k=>k!=sel);showMenu()});[...$('pp').children].forEach((e,i)=>e.onclick=()=>{who=i;showMenu()});
 
@@ -177,8 +177,11 @@ const screenIs=play=>{box.classList.toggle('play',play);$('ps').hidden=!play;if(
 /* touch point in the game's own, possibly turned, space */
 const spot=e=>{if(box.classList.contains('side'))return[e.clientY,innerWidth-e.clientX];const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const mid0=()=>[pad.parentElement.offsetLeft+pad.offsetLeft+sk.offsetLeft+sk.offsetWidth/2,pad.parentElement.offsetTop+pad.offsetTop+sk.offsetTop+sk.offsetHeight/2];
-const mv=e=>{const[X,Y]=spot(e),[a,b]=mid0(),R=sk.offsetWidth*.36;let x=(X-a-skx)/R,y=(Y-b-sky)/R;const l=Math.hypot(x,y);if(l>1.35){skx+=(x-x/l*1.35)*R;sky+=(y-y/l*1.35)*R*.6;sk.style.transform=`translate(${skx}px,${sky}px)`}const m=Math.max(1,l);stick.x=x/m;stick.y=y/m;kn.style.transform=`translate(${stick.x*R}px,${stick.y*R}px)`};
-pad.onpointerdown=e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(_){}const[X,Y]=spot(e),[a,b]=mid0(),h=sk.offsetWidth/2;skx=Math.max(X-a,-(a-pad.parentElement.offsetLeft)+h*.8);sky=clamp(Y-b,-pad.offsetHeight*.4,h*.45);sk.style.transform=`translate(${skx}px,${sky}px)`;stick.on=true;stick.id=e.pointerId;mv(e)};
+const mv=e=>{const[X,Y]=spot(e),[a,b]=mid0(),R=sk.offsetWidth*.36;let x=(X-a-skx)/R,y=(Y-b-sky)/R;const l=Math.hypot(x,y);if(l>1.35){skx+=(x-x/l*1.35)*R;sky+=(y-y/l*1.35)*R*.6;sk.style.transform=`translate(${skx}px,${sky}px)`}const m=Math.max(1,l);stick.x=x/m;stick.y=y/m;
+ /* stick pushed up = jump, once per push; bring it back down a little to jump again */
+ if(stick.y<-.62){if(!stick.up){stick.up=true;press('jump')}}else if(stick.y>-.38)stick.up=false;
+ kn.style.transform=`translate(${stick.x*R}px,${stick.y*R}px)`};
+pad.onpointerdown=e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(_){}const[X,Y]=spot(e),[a,b]=mid0(),h=sk.offsetWidth/2;skx=Math.max(X-a,-(a-pad.parentElement.offsetLeft)+h*.8);sky=clamp(Y-b,-pad.offsetHeight*.4,h*.45);sk.style.transform=`translate(${skx}px,${sky}px)`;stick.on=true;stick.id=e.pointerId;stick.up=true;mv(e)};
 pad.onpointermove=e=>{if(stick.on&&e.pointerId==stick.id)mv(e)};pad.onpointerup=pad.onpointercancel=e=>{if(e.pointerId!=stick.id)return;stick.on=false;stick.x=stick.y=skx=sky=0;kn.style.transform=sk.style.transform=''};
 document.querySelectorAll('#touch [data-a]').forEach(b=>{const k=b.dataset.a;b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');press(k);if(k=='heavy')keys.heavy=1};b.onpointerup=b.onpointercancel=()=>{b.classList.remove('on');if(k=='heavy')keys.heavy=0}});box.oncontextmenu=e=>{if(coarse)e.preventDefault()};
 /* iPhone Safari ignores user-scalable=no: a fast double tap or two fingers would zoom the whole page. Stop that here. */
