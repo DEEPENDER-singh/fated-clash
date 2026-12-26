@@ -1,4 +1,4 @@
-# Mortal Clash
+# Fated Clash
 
 A 2D platform fighting game that runs in the browser, on phone and computer.
 
