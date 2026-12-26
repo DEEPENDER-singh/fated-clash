@@ -115,7 +115,7 @@ function paintWorld(){const z=cam.z,sx=shake&&!calm?rnd(-1,1)*shake*13:0,sy=shak
  bend();speedLines();
  // edge pointers for fighters outside the view
  c.setTransform(D,0,0,D,0,0);for(const f of F)if(!(f.dead>0)&&f.stock>0){const x=W/2+(f.x-cam.x)*z,y=Hh/2+(f.y-55-cam.y)*z;if(x<-8||x>W+8||y<-8||y>Hh+8){const X=clamp(x,38,W-38),Y=clamp(y,96,Hh-60);c.fillStyle=INK;c.beginPath();c.arc(X,Y,29,0,TAU);c.fill();c.fillStyle=f.C.liq;c.beginPath();c.arc(X,Y,25,0,TAU);c.fill();c.drawImage(FACE[f.id],X-24,Y-24,48,48)}}
- for(const w of words){const k=w.t/w.d,s=k<.12?mix(2.2,1,k/.12):1;c.save();c.translate(W/2,Hh*.30);c.scale(s,s);c.globalAlpha=k>.75?(1-k)*4:1;c.font='400 '+Math.min(w.z,W*.2)+'px Bangers,Impact,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=16;c.strokeStyle=INK;c.strokeText(w.s,0,0);c.fillStyle=w.c||'#fff';c.fillText(w.s,0,0);c.restore()}koDraw()}
+ for(const w of words){const k=w.t/w.d,s=k<.12?mix(2.2,1,k/.12):1;c.save();let z=Math.min(w.z,W*.2,Hh*.2);c.font='400 '+z+'px Bangers,Impact,sans-serif';z*=Math.min(1,W*.86/c.measureText(w.s).width);c.translate(W/2,Math.max(Hh*.30,82+z*.95));/* below the HUD, never wider than the screen */c.scale(s,s);c.globalAlpha=k>.75?(1-k)*4:1;c.font='400 '+z+'px Bangers,Impact,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=16;c.strokeStyle=INK;c.strokeText(w.s,0,0);c.fillStyle=w.c||'#fff';c.fillText(w.s,0,0);c.restore()}koDraw()}
 
 /* ---------- HUD ---------- */
 const FACE={};for(const id in CHARS){FACE[id]=layer(96,96,2,(g)=>{const b=new Body(id);b.loose=true;for(let i=0;i<70;i++)b.step(0,0,1,1/60,0);const J=b.J;g.translate(48-J.H[0]*1.42,48-(J.H[1]-8)*1.42);g.scale(1.42,1.42);g.beginPath();g.arc(J.H[0],J.H[1]-8,33,0,TAU);g.clip();b.draw(g)})}

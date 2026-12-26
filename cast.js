@@ -1,4 +1,4 @@
-/* The four fighters: Kaze the samurai, Pahaad the brawler, Noor the angel, Vajra the ninja.
+/* The four fighters: Ronin the samurai, Goon the brawler, Holy Angel the angel, Plasma the ninja.
    figure.js has the general body parts (limb, sheet, ribbon, hand ...); this file says who wears what. */
 const X2=(h,k,far)=>hex(h,clamp(k+(far?-.25:0),-.8,.8));
 const NINJA=['#2f8dff','#081428','#dff6ff'];

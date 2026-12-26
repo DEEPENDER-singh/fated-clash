@@ -4,10 +4,10 @@ const rot=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
 const shade=(h,k)=>{const n=parseInt(h.slice(1),16),f=c=>Math.round(clamp(k<0?c*(1+k):c+(255-c)*k,0,255));return'rgb('+f(n>>16)+','+f(n>>8&255)+','+f(n&255)+')'};
 
 const CHARS={
- kaze:{name:'Kaze',tag:'Samurai, balanced',skin:'#e8b795',hair:'#20222f',hairHi:'#4a5276',main:'#2b3566',trim:'#17c79a',pants:'#434b7a',belt:'#a3263f',liq:'#17c79a',hi:'#d9fff1',eye:'#17c79a',bulk:1,leg:1,spd:1,pow:1,wt:1,atk:1,bars:[3,4,3]},
- pahaad:{name:'Pahaad',tag:'Fighter, strongest',skin:'#c08358',hair:'#2a1c1c',hairHi:'#c2541e',main:'#2c2430',trim:'#ffb03a',pants:'#5a2030',belt:'#c2382e',liq:'#ff9d1e',hi:'#fff0bf',eye:'#b5561a',bulk:1.32,leg:.96,spd:.88,pow:1.15,wt:1.2,atk:1.07,bars:[5,2,5]},
- chingari:{name:'Noor',tag:'Angel, agile',skin:'#f3cdae',hair:'#f3d98c',hairHi:'#fff8d8',main:'#fbf6ea',trim:'#f0c25a',pants:'#fbf6ea',belt:'#ffffff',liq:'#ffd75e',hi:'#fffdf0',eye:'#2f9fe0',bulk:.88,leg:1.03,spd:1.06,pow:.96,wt:.92,atk:.98,bars:[3,4,2]},
- dhund:{name:'Vajra',tag:'Ninja, fastest',skin:'#d9b193',hair:'#1a1d38',hairHi:'#4c5794',main:'#262c56',trim:'#3aa8ff',pants:'#1b2046',belt:'#39436f',liq:'#3aa8ff',hi:'#dff6ff',eye:'#7fe0ff',bulk:.94,leg:1,spd:1.18,pow:.9,wt:.88,atk:.92,bars:[2,5,2]}};
+ kaze:{name:'Ronin',tag:'Samurai, balanced',skin:'#e8b795',hair:'#20222f',hairHi:'#4a5276',main:'#2b3566',trim:'#17c79a',pants:'#434b7a',belt:'#a3263f',liq:'#17c79a',hi:'#d9fff1',eye:'#17c79a',bulk:1,leg:1,spd:1,pow:1,wt:1,atk:1,bars:[3,4,3]},
+ pahaad:{name:'Goon',tag:'Fighter, strongest',skin:'#c08358',hair:'#2a1c1c',hairHi:'#c2541e',main:'#2c2430',trim:'#ffb03a',pants:'#5a2030',belt:'#c2382e',liq:'#ff9d1e',hi:'#fff0bf',eye:'#b5561a',bulk:1.32,leg:.96,spd:.88,pow:1.15,wt:1.2,atk:1.07,bars:[5,2,5]},
+ chingari:{name:'Holy Angel',tag:'Angel, agile',skin:'#f3cdae',hair:'#f3d98c',hairHi:'#fff8d8',main:'#fbf6ea',trim:'#f0c25a',pants:'#fbf6ea',belt:'#ffffff',liq:'#ffd75e',hi:'#fffdf0',eye:'#2f9fe0',bulk:.88,leg:1.03,spd:1.06,pow:.96,wt:.92,atk:.98,bars:[3,4,2]},
+ dhund:{name:'Plasma',tag:'Ninja, fastest',skin:'#d9b193',hair:'#1a1d38',hairHi:'#4c5794',main:'#262c56',trim:'#3aa8ff',pants:'#1b2046',belt:'#39436f',liq:'#3aa8ff',hi:'#dff6ff',eye:'#7fe0ff',bulk:.94,leg:1,spd:1.18,pow:.9,wt:.88,atk:.92,bars:[2,5,2]}};
 const GRIP={katana:[-12],hammer:[-20],spear:[-26]};
 
 /* pose: hip x y, lean, head, front foot x y a, back foot x y a, front hand x y, back hand x y, weapon angle, whole-body turn */
