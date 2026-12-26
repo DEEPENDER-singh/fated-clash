@@ -150,7 +150,7 @@ $('go').onclick=start;$('again').onclick=start;$('chg').onclick=menu;$('mu').onc
 function showMenu(){document.querySelectorAll('.card').forEach(e=>{const k=e.dataset.k,a=k==sel,b=two&&k==sel2;e.setAttribute('aria-pressed',a||b);e.querySelector('.bdg').innerHTML=two?(a?'<s>P1</s>':'')+(b?'<s>P2</s>':''):''});
  [...$('md').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==+two));[...$('pp').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==who));$('pp').hidden=!two;$('lv').hidden=two;
  $('help').innerHTML=two?'<b>Player 1:</b> A/D move, W jump, S down, F light, G heavy, H dodge, R swap weapon.<br><b>Player 2:</b> arrow keys move and jump, J light, K heavy, L dodge, I swap weapon.<br>Hold heavy to charge. Weapons fall from the sky: walk into one to grab it.'
- :coarse?'Walk into a falling weapon to grab it. Push the stick up to jump, again in the air for a double jump. Hold Heavy to charge. Stick down + attack does a low move. 2 Players needs a computer keyboard.'
+ :coarse?'Walk into a falling weapon to grab it. Push the stick up to jump, and again in the air to go higher. Hold Heavy to charge. Stick down + attack does a low move. 2 Players needs a computer keyboard.'
  :'Weapons fall from the sky: walk into one to grab it. It breaks when its bar runs out. A/D move, W jump, S down, J light, K heavy (hold to charge), L dodge, E swap weapon. Knock your opponent off the stage.'}
 [...$('md').children].forEach((e,i)=>e.onclick=()=>{two=!!i;who=0;if(sel==sel2)sel2=Object.keys(CHARS).find(k=>k!=sel);showMenu()});[...$('pp').children].forEach((e,i)=>e.onclick=()=>{who=i;showMenu()});
 
