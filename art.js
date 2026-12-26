@@ -71,9 +71,11 @@ const hexC={};function hex(h,k){const key=h+k;if(hexC[key])return hexC[key];cons
 const HS=1.28;
 const grad=(c,x0,y0,x1,y1,...s)=>{const g=c.createLinearGradient(x0,y0,x1,y1);s.forEach((v,i)=>g.addColorStop(i/(s.length-1),v));return g};
 const near0=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
-const SW=460,SH=372,SX=230,SY=292,big=document.createElement('canvas');big.width=SW*3;big.height=SH*3;const bg=big.getContext('2d');
+const SW=460,SH=372,SX=230,SY=292,big=document.createElement('canvas');big.width=SW*3;big.height=SH*3;const bg=big.getContext('2d'),edgeC=document.createElement('canvas');edgeC.width=424;edgeC.height=284;const eg=edgeC.getContext('2d');
 Body.prototype.draw=function(c){if(!this.J)return;const m=c.getTransform(),z=this.sc||1,s=clamp(Math.hypot(m.a,m.b)*z,.5,3),keep=this.J,w=Math.ceil(SW*s),h=Math.ceil(SH*s);bg.setTransform(1,0,0,1,0,0);bg.globalCompositeOperation='source-over';bg.clearRect(0,0,w+2,h+2);bg.setTransform(s,0,0,s,(SX-this.X)*s,(SY-this.Y)*s);this.J=this.raw;this.paint(bg);this.J=keep;
  bg.globalCompositeOperation='source-atop';const y=this.Y;bg.fillStyle=grad(bg,this.X-30,y-150,this.X+20,y,'rgba(255,240,190,.13)','rgba(255,240,200,.02)','rgba(46,24,92,.08)','rgba(36,18,80,.30)');bg.fillRect(this.X-SX,y-SY,SW,SH);if(this.rim){const r=this.rim,X=this.X,s=r[2]<0?-1:1;bg.fillStyle=grad(bg,X+s*44,y-70,X-s*34,y-44,'rgba('+r[0]+','+r[1]+')','rgba('+r[0]+','+r[1]*.35+')','rgba('+r[0]+',0)');bg.fillRect(X-SX,y-SY,SW,SH)}if(this.tint){bg.fillStyle='rgba('+this.tint[0]+','+clamp(this.tint[1])+')';bg.fillRect(this.X-SX,y-SY,SW,SH)}if(this.flash>.05){bg.fillStyle='rgba(255,255,255,'+Math.min(1,this.flash)*.92+')';bg.fillRect(this.X-SX,y-SY,SW,SH)}bg.globalCompositeOperation='source-over';
+ /* a thin light line around the fighter, so a dark one can be seen on a dark stage */
+ if(this.edge&&!flat){/* half size and only the part around the body: cheap enough for phones */const x0=(SX-140)*s,y0=(SY-168)*s,w0=280*s,h0=186*s,k=.5,W1=Math.ceil(w0*k),H1=Math.ceil(h0*k),o=1.7,a=c.globalAlpha;eg.setTransform(1,0,0,1,0,0);eg.globalCompositeOperation='source-over';eg.clearRect(0,0,W1+2,H1+2);eg.drawImage(big,x0,y0,w0,h0,0,0,W1,H1);eg.globalCompositeOperation='source-in';eg.fillStyle=this.edge;eg.fillRect(0,0,W1,H1);c.globalAlpha=a*.85;for(const[i,j]of[[o,0],[-o,0],[0,-o]])c.drawImage(edgeC,0,0,W1,H1,this.X-140*z+i,this.Y-168*z+j,280*z,186*z);c.globalAlpha=a}
  c.drawImage(big,0,0,w,h,this.X-SX*z,this.Y-SY*z,w/s*z,h/s*z)};
 const RGB=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
 

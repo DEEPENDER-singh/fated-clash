@@ -4,7 +4,7 @@ const CLIPS={"kaze_a0": "SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMQAAAAAAAAA
 const VB={};let vReady=false;
 /* turned into sound once, after the first tap (phones allow no sound before it) */
 function voiceLoad(){if(vReady||!AC)return;vReady=true;for(const k in CLIPS){const s=atob(CLIPS[k]),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);try{const p=AC.decodeAudioData(b.buffer,x=>{VB[k]=x},()=>{});if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
-let vOut=null;const vBus=()=>{if(!vOut){vOut=AC.createDynamicsCompressor();vOut.threshold.value=-12;vOut.ratio.value=5;vOut.connect(AC.destination)}return vOut};
+let vOut=null;const vBus=()=>{if(!vOut){vOut=AC.createDynamicsCompressor();vOut.threshold.value=-12;vOut.ratio.value=5;vOut.connect(master())}return vOut};
 /* play one clip; returns a handle that can be faded out */
 function clip(k,g=1,r=1,at=0){if(!synthOn()||!VB[k])return null;const t=AC.currentTime+at,s=AC.createBufferSource(),h=AC.createGain();s.buffer=VB[k];s.playbackRate.value=r;h.gain.setValueAtTime(g,t);s.connect(h).connect(vBus());s.start(t);return{s,h,end:t+VB[k].duration/r}}
 const hush=(c,f=.05)=>{if(!c)return;const t=AC.currentTime;c.h.gain.cancelScheduledValues(t);c.h.gain.setTargetAtTime(.0001,t,f/2);try{c.s.stop(t+f*4)}catch(e){}};
