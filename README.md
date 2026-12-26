@@ -2,7 +2,7 @@
 
 A 2D platform fighting game that runs in the browser, on phone and computer.
 
-**Play:** https://deepender-singh.github.io/toofani-takkar/
+**Play:** https://deepender-singh.github.io/fated-clash/
 
 - Four fighters: Ronin (samurai), Goon (fighter), Holy Angel (angel) and Plasma (ninja)
 - Weapons fall from the sky and break after some use: katana, hammer, spear, knife, frost bow, black hole knuckles, bomb and poison bomb
