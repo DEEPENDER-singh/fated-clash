@@ -67,6 +67,18 @@ main{--pan:min(264px,40vh)}.port.play #c{height:calc(100% - var(--pan))}
 <div id="touch" hidden><div id="pad"><div id="stick" aria-label="Move stick"><i></i></div></div><div id="btn"><button data-a="pick" id="pk" hidden>Swap</button><button data-a="dodge">Dodge</button><button data-a="heavy" id="hv">Heavy</button><button data-a="jump">Jump</button><button data-a="light">Light</button></div></div>
 </main><script>
 /* the host lets phones keep an old copy for ten minutes: ask for the newest number and load it once if this copy is older */
-const VERSION=16;(()=>{const v=document.getElementById('ver');if(v)v.textContent='v'+VERSION;if(!/github\.io$/.test(location.hostname))return;const chk=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{t=parseInt(t);if(t>VERSION&&new URLSearchParams(location.search).get('v')!=t&&!document.querySelector('main.play'))location.replace(location.pathname+'?v='+t)}).catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VERSION=17;(()=>{const v=document.getElementById('ver');if(v)v.textContent='v'+VERSION;if(!/github\.io$/.test(location.hostname))return;const chk=()=>fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():0).then(t=>{t=parseInt(t);if(t>VERSION&&new URLSearchParams(location.search).get('v')!=t&&!document.querySelector('main.play')){const q=new URLSearchParams(location.search);q.set('v',t);location.replace(location.pathname+'?'+q)}}).catch(()=>{});chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 </script>
-<script src="art.js?v=16"></script><script src="figure.js?v=16"></script><script src="cast.js?v=16"></script><script src="scene.js?v=16"></script><script src="liquid.js?v=16"></script><script src="arms.js?v=16"></script><script src="fx.js?v=16"></script><script src="stages.js?v=16"></script><script src="angel.js?v=16"></script><script src="satan.js?v=16"></script><script src="power.js?v=16"></script><script src="show.js?v=16"></script><script src="voice.js?v=16"></script><script src="laugh.js?v=16"></script><script src="music.js?v=16"></script><script src="game.js?v=16"></script></body></html>
+<script src="art.js?v=17"></script><script src="figure.js?v=17"></script><script src="cast.js?v=17"></script><script src="scene.js?v=17"></script><script src="liquid.js?v=17"></script><script src="arms.js?v=17"></script><script src="fx.js?v=17"></script><script src="stages.js?v=17"></script><script src="angel.js?v=17"></script><script src="satan.js?v=17"></script><script src="power.js?v=17"></script><script src="show.js?v=17"></script><script src="voice.js?v=17"></script><script src="laugh.js?v=17"></script><script src="music.js?v=17"></script><script src="game.js?v=17"></script>
+<script>
+/* Counts visits and started matches (GoatCounter, no cookies). Only on the live site. A link ending in ?ref=youtube is counted on its own. */
+if(location.hostname=='deepender-singh.github.io'){
+ const from=((new URLSearchParams(location.search).get('ref')||'').toLowerCase().match(/^[a-z0-9-]{1,20}$/)||[''])[0],
+  hit=(o,n=0)=>{if(window.goatcounter&&goatcounter.count)goatcounter.count(o);else if(n<20)setTimeout(()=>hit(o,n+1),1000)};
+ window.goatcounter={path:'/fated-clash/'};
+ if(from)hit({path:'opened-from-'+from,title:'Opened the game from '+from,event:true});
+ const start=introStart;let told=false;
+ introStart=function(){if(!told){told=true;hit({path:'match-started',title:'Started a match',event:true});if(from)hit({path:'match-started-from-'+from,title:'Started a match, came from '+from,event:true})}return start.apply(this,arguments)};
+ const s=document.createElement('script');s.async=true;s.dataset.goatcounter='https://fatedclash.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';document.head.append(s)}
+</script>
+</body></html>
