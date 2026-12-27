@@ -10,6 +10,7 @@ All recorded sounds below are CC0 (public domain) from OpenGameArt.org. Credit i
 | Goon shouts, Ronin and Plasma full charge | Male Grunt/Yelling sounds | HaelDB |
 | Plasma shouts | 15 vocal male strain/hurt/pain/jump sounds | qubodup |
 | Laughs of Satan | demon voice (Demon Lord voice over assets) | Tim Rockk |
+| Giggles of the angel | Voice Clip Packs for Visual Novels and RPGs | cicifyre |
 | Punches | Punch, 37 hits/punches | qubodup |
 
 - Announcer and entry lines: generated with the Kokoro-82M voice model (Apache 2.0).
