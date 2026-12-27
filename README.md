@@ -21,3 +21,17 @@ A 2D platform fighting game that runs in the browser, on phone and computer.
 On a phone, use the on-screen stick and buttons (push the stick up to jump). The round arrow button turns the game sideways.
 
 Plain HTML, CSS and JavaScript. Open `index.html` to run it.
+
+## Files
+
+| File | What is in it |
+| --- | --- |
+| `index.html` | The page: menu, names and bars, touch buttons, styles |
+| `game.js` | Fighters, bot, camera, bars, main loop, controls |
+| `art.js`, `figure.js`, `cast.js` | How a fighter is built and painted |
+| `scene.js`, `stages.js`, `angel.js`, `satan.js` | The stages. `background()` in `scene.js` paints them |
+| `arms.js`, `liquid.js`, `fx.js`, `power.js` | Weapons, charged attacks, hits and light |
+| `limit.js` | Limit Breaks |
+| `show.js`, `voice.js`, `laugh.js`, `music.js` | Entrances, K.O., voices and music |
+
+Kept fast on phones by: painting the background at a lower size for every second picture, keeping the painted picture of a fighter, and touching the page only when a value changes. With every release, raise `VERSION` in `index.html`, the `?v=` numbers and `version.txt`.

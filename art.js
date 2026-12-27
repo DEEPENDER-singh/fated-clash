@@ -1,4 +1,6 @@
 /* Characters: skeleton poses, hair and cloth ropes, and all 2D drawing. x forward, y down, origin at the feet. */
+/* phones get smaller pictures of the stages: nobody can see the difference on a small screen, but it is a lot less work */
+const PHONE=matchMedia('(pointer:coarse)').matches||innerWidth<700,FAR_RES=PHONE?.75:1,DECK_RES=PHONE?1.3:2;
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,f)=>a+(b-a)*f,ease=k=>k*k*(3-2*k),INK='#17131f';
 const rot=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
 const shade=(h,k)=>{const n=parseInt(h.slice(1),16),f=c=>Math.round(clamp(k<0?c*(1+k):c+(255-c)*k,0,255));return'rgb('+f(n>>16)+','+f(n>>8&255)+','+f(n&255)+')'};
@@ -72,10 +74,16 @@ const HS=1.28;
 const grad=(c,x0,y0,x1,y1,...s)=>{const g=c.createLinearGradient(x0,y0,x1,y1);s.forEach((v,i)=>g.addColorStop(i/(s.length-1),v));return g};
 const near0=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 const SW=460,SH=372,SX=230,SY=292,big=document.createElement('canvas');big.width=SW*3;big.height=SH*3;const bg=big.getContext('2d'),edgeC=document.createElement('canvas');edgeC.width=424;edgeC.height=284;const eg=edgeC.getContext('2d');
-Body.prototype.draw=function(c){if(!this.J)return;const m=c.getTransform(),z=this.sc||1,s=clamp(Math.hypot(m.a,m.b)*z,.5,3),keep=this.J,w=Math.ceil(SW*s),h=Math.ceil(SH*s);bg.setTransform(1,0,0,1,0,0);bg.globalCompositeOperation='source-over';bg.clearRect(0,0,w+2,h+2);bg.setTransform(s,0,0,s,(SX-this.X)*s,(SY-this.Y)*s);this.J=this.raw;this.paint(bg);this.J=keep;
+/* Painting a body takes hundreds of strokes. mode 0: paint it (menu, big scenes). 1: paint it and keep the finished picture.
+   2: show the picture kept from the last time at the place where the body is now. */
+Body.prototype.draw=function(c,mode=0){if(!this.J)return;const m=c.getTransform(),z=this.sc||1,s=clamp(Math.hypot(m.a,m.b)*z,.5,3),w=Math.ceil(SW*s),h=Math.ceil(SH*s);
+ if(mode==2&&this.pic){this.showPic(c,z);return}
+ const keep=this.J;bg.setTransform(1,0,0,1,0,0);bg.globalCompositeOperation='source-over';bg.clearRect(0,0,w+2,h+2);bg.setTransform(s,0,0,s,(SX-this.X)*s,(SY-this.Y)*s);this.J=this.raw;smallBody=s<1;this.paint(bg);smallBody=false;this.J=keep;
  bg.globalCompositeOperation='source-atop';const y=this.Y;bg.fillStyle=grad(bg,this.X-30,y-150,this.X+20,y,'rgba(255,240,190,.13)','rgba(255,240,200,.02)','rgba(46,24,92,.08)','rgba(36,18,80,.30)');bg.fillRect(this.X-SX,y-SY,SW,SH);if(this.rim){const r=this.rim,X=this.X,s=r[2]<0?-1:1;bg.fillStyle=grad(bg,X+s*44,y-70,X-s*34,y-44,'rgba('+r[0]+','+r[1]+')','rgba('+r[0]+','+r[1]*.35+')','rgba('+r[0]+',0)');bg.fillRect(X-SX,y-SY,SW,SH)}if(this.tint){bg.fillStyle='rgba('+this.tint[0]+','+clamp(this.tint[1])+')';bg.fillRect(this.X-SX,y-SY,SW,SH)}if(this.flash>.05){bg.fillStyle='rgba(255,255,255,'+Math.min(1,this.flash)*.92+')';bg.fillRect(this.X-SX,y-SY,SW,SH)}bg.globalCompositeOperation='source-over';
- /* a thin light line around the fighter, so a dark one can be seen on a dark stage */
- if(this.edge&&!flat){/* half size and only the part around the body: cheap enough for phones */const x0=(SX-140)*s,y0=(SY-168)*s,w0=280*s,h0=186*s,k=.5,W1=Math.ceil(w0*k),H1=Math.ceil(h0*k),o=1.7,a=c.globalAlpha;eg.setTransform(1,0,0,1,0,0);eg.globalCompositeOperation='source-over';eg.clearRect(0,0,W1+2,H1+2);eg.drawImage(big,x0,y0,w0,h0,0,0,W1,H1);eg.globalCompositeOperation='source-in';eg.fillStyle=this.edge;eg.fillRect(0,0,W1,H1);c.globalAlpha=a*.85;for(const[i,j]of[[o,0],[-o,0],[0,-o]])c.drawImage(edgeC,0,0,W1,H1,this.X-140*z+i,this.Y-168*z+j,280*z,186*z);c.globalAlpha=a}
- c.drawImage(big,0,0,w,h,this.X-SX*z,this.Y-SY*z,w/s*z,h/s*z)};
+ if(mode==1){const p=this.pic||(this.pic=document.createElement('canvas'));if(p.width<w||p.height<h){p.width=w;p.height=h}const g=p.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,w,h);this.outline(g,s,(i,j)=>[(SX-140)*s+i*s/z,(SY-168)*s+j*s/z,280*s,186*s]);g.drawImage(big,0,0,w,h,0,0,w,h);this.picS=s;this.picF=this.J.f;this.showPic(c,z);return}
+ this.outline(c,s,(i,j)=>[this.X-140*z+i,this.Y-168*z+j,280*z,186*z]);c.drawImage(big,0,0,w,h,this.X-SX*z,this.Y-SY*z,w/s*z,h/s*z)};
+Body.prototype.showPic=function(c,z){const s=this.picS,w=Math.ceil(SW*s),h=Math.ceil(SH*s);c.drawImage(this.pic,0,0,w,h,this.X-SX*z,this.Y-SY*z,w/s*z,h/s*z)};
+/* a thin light line around the fighter, so a dark one can be seen on a dark stage; half size and only the part around the body */
+Body.prototype.outline=function(c,s,at){if(!this.edge||flat)return;const x0=(SX-140)*s,y0=(SY-168)*s,w0=280*s,h0=186*s,k=.5,W1=Math.ceil(w0*k),H1=Math.ceil(h0*k),o=1.7,a=c.globalAlpha;eg.setTransform(1,0,0,1,0,0);eg.globalCompositeOperation='source-over';eg.clearRect(0,0,W1+2,H1+2);eg.drawImage(big,x0,y0,w0,h0,0,0,W1,H1);eg.globalCompositeOperation='source-in';eg.fillStyle=this.edge;eg.fillRect(0,0,W1,H1);c.globalAlpha=a*.85;for(const[i,j]of[[o,0],[-o,0],[0,-o]])c.drawImage(edgeC,0,0,W1,H1,...at(i,j));c.globalAlpha=a};
 const RGB=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
 

@@ -2,7 +2,8 @@
    stage and on the fighters, impact frames, the name band of a full charge, damage numbers and combos, and bare-hand powers. */
 const marks=[],nums=[],shards=[],glows=[];
 let imp=null,impWait=0,cut=null,cutWait=0,partyT=0,LIT=[];
-const lite=()=>coarse||res<.8;
+/* true on phones, and on a computer that has turned out to be slow */
+const lite=()=>coarse||res<.9;
 const clearPower=()=>{for(const l of[marks,nums,shards,glows])l.length=0;imp=cut=null;impWait=cutWait=0;partyT=.3;LIT=[]};
 /* outline, body, light, white, glow */
 const PAL={katana:['#8a4dff','#170c2c','#b48cff','#f1e8ff','#8a4dff'],hammer:['#4a0d10','#ff6a1a','#ffc63a','#fff6cf','#ff7a1a'],spear:['#8c5a16','#ffd75e','#fff3c0','#ffffff','#ffe48a'],knife:['#10260e','#5fbf2a','#c8f56a','#f4ffd0','#7be03a'],

@@ -7,7 +7,9 @@ function limbPts(P,k=6){const o=[],n=P.length;for(let i=0;i<n-1;i++){const a=P[M
 function limbPath(c,S,z,g,sh){const n=S.length,A=[],B=[];let a0=0,a1=0;for(let i=0;i<n;i++){const p=S[Math.max(0,i-1)],q=S[Math.min(n-1,i+1)],a=Math.atan2(q[1]-p[1],q[0]-p[0]),r=S[i][2]*z+g,x=S[i][0]+LX*S[i][2]*sh,y=S[i][1]+LY*S[i][2]*sh;if(!i)a0=a;a1=a;A.push([x+Math.sin(a)*r,y-Math.cos(a)*r]);B.push([x-Math.sin(a)*r,y+Math.cos(a)*r])}
  const e=S[n-1],s=S[0];c.beginPath();A.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.arc(e[0]+LX*e[2]*sh,e[1]+LY*e[2]*sh,Math.max(.1,e[2]*z+g),a1-Math.PI/2,a1+Math.PI/2);for(let i=n-1;i>=0;i--)c.lineTo(B[i][0],B[i][1]);c.arc(s[0]+LX*s[2]*sh,s[1]+LY*s[2]*sh,Math.max(.1,s[2]*z+g),a0+Math.PI/2,a0+Math.PI*1.5);c.closePath()}
 const STEPS=[[1,0,-.40],[.94,.04,-.31],[.88,.08,-.22],[.81,.12,-.13],[.72,.17,-.05],[.61,.23,.03],[.48,.29,.11],[.34,.35,.19],[.18,.42,.28]];
-function limb(c,P,col,o={}){const S=limbPts(P,o.k||6),ow=o.ow??2.5,d=o.far?-.24:0;if(ow){limbPath(c,S,1,ow,0);c.fillStyle=INK;c.fill('nonzero')}for(const[z,sh,l]of STEPS){limbPath(c,S,z,0,sh);c.fillStyle=hex(col,clamp(l*(o.gloss||1)+d,-.8,.8));c.fill('nonzero')}return S}
+/* a small fighter needs fewer shades on every limb */
+const STEPS_SMALL=[0,2,5,8].map(i=>STEPS[i]);let smallBody=false;
+function limb(c,P,col,o={}){const S=limbPts(P,o.k||6),ow=o.ow??2.5,d=o.far?-.24:0;if(ow){limbPath(c,S,1,ow,0);c.fillStyle=INK;c.fill('nonzero')}for(const[z,sh,l]of smallBody?STEPS_SMALL:STEPS){limbPath(c,S,z,0,sh);c.fillStyle=hex(col,clamp(l*(o.gloss||1)+d,-.8,.8));c.fill('nonzero')}return S}
 /* soft crease lines across a limb at place u (0..1) */
 function creases(c,S,list,col,w=1.5){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';for(const[u,k0,k1,b]of list){const i=clamp(Math.round(u*(S.length-1)),1,S.length-2),p=S[i-1],q=S[i+1],a=Math.atan2(q[1]-p[1],q[0]-p[0]),nx=Math.sin(a),ny=-Math.cos(a),[x,y,r]=S[i];c.beginPath();c.moveTo(x+nx*r*k0,y+ny*r*k0);c.quadraticCurveTo(x+nx*r*(k0+k1)/2+Math.cos(a)*b,y+ny*r*(k0+k1)/2+Math.sin(a)*b,x+nx*r*k1,y+ny*r*k1);c.stroke()}}
 const between=(a,b,f)=>[mix(a[0],b[0],f),mix(a[1],b[1],f)];
