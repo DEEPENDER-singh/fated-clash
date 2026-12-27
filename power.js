@@ -35,7 +35,7 @@ function blade(g,x,y,R,a0,a1,th,dir,fl,P,al=1){const n=16,B=(z0,z1,cc,pad=0)=>{g
 const onArc=(x,y,R,a,dir,fl)=>[x+dir*Math.cos(a)*R,y+Math.sin(a)*R*fl];
 function swingFx(f){const m=f.m,el=f.wp,J=f.b.J;if(!J||m.thr||m.shoot||m.ch)return;const e=ekey(el,f.E),P=PAL[e],dir=f.f,p0=m.p[0],p1=m.p[1],hand=el=='fist'||el=='void'||isBomb(el),spin=!!p1.r&&f.k=='na',heavy3=f.k=='n3',big=heavy3?1.22:1;
  const S=()=>f.b.J.S;
- if(spin){const R=hand?64:(33+ARMS[el].reach*.8);add(1,.30,(g,k)=>{const v=1-k,a=time*22;for(const o of[0,Math.PI])blade(g,f.x,f.y-46,R*(1+.12*k),a+o-2.1,a+o,30*v+3,dir,.94,P,Math.min(1,v*2))});shard(e,f.x,f.y-46,0,Math.PI,5,380);return}
+ if(spin){const R=hand?64:(33+ARMS[el].reach*SZ);add(1,.30,(g,k)=>{const v=1-k,a=time*22;for(const o of[0,Math.PI])blade(g,f.x,f.y-46,R*(1+.12*k),a+o-2.1,a+o,30*v+3,dir,.94,P,Math.min(1,v*2))});shard(e,f.x,f.y-46,0,Math.PI,5,380);return}
  if(hand){const l=m.lim||'f',v=l=='k'?[p1.ax-10,p1.ay+58]:l=='g'?[p1.gx,p1.gy]:[p1.fx,p1.fy],a=Math.atan2(v[1],v[0]);
   add(1,.24,(g,k)=>{const T=f.b.J.tip,u=out(Math.min(1,k*2.4)),w=(1-k);g.save();g.translate(T[0],T[1]);g.scale(dir,1);g.rotate(a);
    for(const[pad,cc,z]of[[4,P[0],1],[0,P[1],1],[0,P[2],.66],[0,P[3],.32]]){const L=(86*big)*u*z+pad,h=(25*big*w+3)*z+pad;g.fillStyle=cc;g.beginPath();g.moveTo(20*big*z+pad,0);g.quadraticCurveTo(10,-h,-L*.4,-h*.62);g.lineTo(-L,-h*.1);g.lineTo(-L*.55,h*.05);g.lineTo(-L*.86,h*.5);g.lineTo(-L*.3,h*.6);g.quadraticCurveTo(10,h,20*big*z+pad,0);g.fill()}

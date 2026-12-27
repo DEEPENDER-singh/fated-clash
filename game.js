@@ -15,7 +15,7 @@ function snd(k,v=1){if(!AC||mute)return;const t=AC.currentTime,noise=(d,a,b,g,q=
 
 /* ---------- fighters ---------- */
 /* fighter size: SZ scales the body and the weapon in its hand, HT is the height that can be hit */
-const SZ=.80,HT=86;
+/* smaller on phones, so the stage looks bigger around them */const small=matchMedia('(pointer:coarse)').matches||innerWidth<700,SZ=small?.67:.80,HT=small?73:86;
 class Fighter{
  constructor(id,x,f,bot){this.id=id;this.C=CHARS[id];this.b=new Body(id);this.b.sc=SZ;this.bot=bot;this.x=x;this.y=0;this.f=f;this.stock=3;this.name=this.C.name;this.in={x:0,y:0,h:false};this.press={};this.ai={t:0,r:0};this.reset();this.b.blink=0}
  arm(k){this.wp=this.b.wp=k;this.dur=ARMS[k].n;this.b.limb='f';this.E=k=='fist'?this.C:ARMS[k]}
