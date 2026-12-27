@@ -19,7 +19,7 @@ function snd(k,v=1){if(!AC||mute)return;const t=AC.currentTime,noise=(d,a,b,g,q=
 /* fighter size: SZ scales the body and the weapon in its hand, HT is the height that can be hit */
 /* smaller on phones, so the stage looks bigger around them */const small=matchMedia('(pointer:coarse)').matches||innerWidth<700,SZ=small?.67:.80,HT=small?73:86;
 class Fighter{
- constructor(id,x,f,bot){this.id=id;this.C=CHARS[id];this.b=new Body(id);this.b.sc=SZ;this.bot=bot;this.x=x;this.y=0;this.f=f;this.stock=3;this.lim=bot?.15:.35;this.name=this.C.name;this.in={x:0,y:0,h:false};this.press={};this.ai={t:0,r:0};this.reset();this.b.blink=0}
+ constructor(id,x,f,bot){this.id=id;this.C=CHARS[id];this.b=new Body(id);this.b.sc=SZ;this.bot=bot;this.x=x;this.y=0;this.f=f;this.stock=3;this.name=this.C.name;this.in={x:0,y:0,h:false};this.press={};this.ai={t:0,r:0};this.reset();this.b.blink=0}
  arm(k){this.wp=this.b.wp=k;this.dur=ARMS[k].n;this.b.limb='f';this.E=k=='fist'?this.C:ARMS[k]}
  get atk(){return this.C.atk*ARMS[this.wp].sp}
  get power(){return this.C.pow*ARMS[this.wp].dm}
@@ -27,7 +27,6 @@ class Fighter{
  move(k){const m=armMove(this,k);if(!m||this.m)return;const C=this.E;this.b.limb=m.lim||'f';this.k=k;this.m=m;this.mt=0;this.ph2=0;this.hitset=new Set;this.ch=0;this.hold=!!m.ch;this.b.flip=m.p[1].wa>=m.p[0].wa?1:-1;this.p0={...this.b.pose};this.p0.wa=near(this.p0.wa,m.p[0].wa);this.p0.r=0;this.swung=false;if(this.hist.length>2)ghosts.push({hist:this.hist,C,el:this.wp,q:0});this.hist=[];this.full=false;if(this.in.x&&!m.both)this.f=Math.sign(this.in.x);if(m.air&&k!='rec')this.vy=Math.min(this.vy,40);if(k=='rec')this.recs--}
  act(k){ // k: light, heavy, jump, dodge
   if(this.stun>0||this.dead||state!='play')return false;const i=this.in;
-  /* a full bar: one tap is enough */if(k=='heavy'&&this.lim>=1&&!this.bot&&limitStart(this,true))return true;
   if(k=='pick'){const p=this.wp!='fist'&&!this.m&&nearPick(this);if(!p)return false;takePick(this,p);return true}
   if(k=='jump'){if(this.m||this.dodge>0)return false;if(this.ground&&i.y>0&&this.onSoft){this.drop=.22;this.ground=false;this.y+=3;return true}
    if(this.wall&&!this.ground){this.vx=-this.wall*430;this.vy=-640;this.f=-this.wall;this.wall=0;this.jumps=Math.max(this.jumps,1);puff(this.x,this.y-40,5);snd('jump');return true}
@@ -85,12 +84,12 @@ class Fighter{
 }
 const near=(a,b)=>{while(a-b>Math.PI)a-=TAU;while(b-a>Math.PI)a+=TAU;return a};
 const shots=[];
-function hurt(a,e,m,x,y,p){const C=m.E||a.E,P=m.pow||a.power,big=!!m.ch,dm=m.dmg*P*p*(.95+Math.random()*.1);e.dmg+=dm;limitGain(a,dm/(a.bot?105:58));limitGain(e,dm/(e.bot?150:90));const v=(m.kb+m.ks*e.dmg)*(big?p*.5+.5:1)*(.6+.4*P)/e.C.wt,an=m.a*Math.PI/180,d=m.both?(Math.sign(e.x-(m.sx??a.x))||a.f):a.f;e.vx=Math.cos(an)*v*d;e.vy=-Math.sin(an)*v;if(e.ground&&m.a<0)e.vy=-v*.7;e.ground=false;if(e.vy<0)e.y-=2;
+function hurt(a,e,m,x,y,p){const C=m.E||a.E,P=m.pow||a.power,big=!!m.ch,dm=m.dmg*P*p*(.95+Math.random()*.1);e.dmg+=dm;const v=(m.kb+m.ks*e.dmg)*(big?p*.5+.5:1)*(.6+.4*P)/e.C.wt,an=m.a*Math.PI/180,d=m.both?(Math.sign(e.x-(m.sx??a.x))||a.f):a.f;e.vx=Math.cos(an)*v*d;e.vy=-Math.sin(an)*v;if(e.ground&&m.a<0)e.vy=-v*.7;e.ground=false;if(e.vy<0)e.y-=2;
  e.stun=clamp(v/1250,.20,1.05);e.rot=0;e.m=null;e.dodge=0;e.plat=0;e.f=-d;e.b.flash=1;e.last=a;curse(m.el||a.wp,e,a,x,y,big);const pw=clamp(v/1100,.25,1.3);stop=Math.max(stop,big?.09+.07*pw:.045+.03*pw);shake=Math.max(shake,.15+.6*pw);snd(v>760?'big':'hit',.4+pw*.35);sayHit(e,big,v);
  hitFx(m.el||a.wp,C,x,y,Math.atan2(e.vy,e.vx),pw,big);if(v>1250)slow=Math.max(slow,.22);powerHit(a,e,m.el||a.wp,C,x,y,dm,pw,big,v)}
 const puff=(x,y,n)=>{for(let i=0;i<n;i++)parts.push({x:x+rnd(-14,14),y:y-2,vx:rnd(-110,110),vy:rnd(-70,-10),r:rnd(4,10),t:0,d:rnd(.25,.45),c:'#fff',al:.75})},smoke=(x,y)=>({x,y,vx:0,vy:-20,r:rnd(8,16),t:0,d:.45,c:'#f3f6fa',al:.7});
 /* ---------- bot ---------- */
-function brain(b,dt){const e=F.find(x=>x!=b),A=b.ai,L=[.35,.65,1][level],i=b.in;if(b.lim>=1&&b.m&&b.m.ch&&b.phase=='hold'){A.h=.2;i.h=true;return}if(b.dead>0||e.dead>0){i.x=i.y=0;i.h=false;if(e.dead>0&&Math.abs(b.x)>120&&b.ground)i.x=-Math.sign(b.x);if(Math.abs(b.x)<400)return}
+function brain(b,dt){const e=F.find(x=>x!=b),A=b.ai,L=[.35,.65,1][level],i=b.in;if(b.dead>0||e.dead>0){i.x=i.y=0;i.h=false;if(e.dead>0&&Math.abs(b.x)>120&&b.ground)i.x=-Math.sign(b.x);if(Math.abs(b.x)<400)return}
  A.t-=dt;A.h=(A.h||0)-dt;i.h=A.h>0;const dx=e.x-b.x,ad=Math.abs(dx),dy=e.y-b.y,edge=MAIN.w/2;
  if(Math.abs(b.x)>edge-4&&!b.ground||b.y>20){ // off the island: get home first
   i.x=-Math.sign(b.x);i.y=0;A.j=(A.j||0)-dt;if(b.wall&&A.j<=0){b.press.jump=.05;A.j=.28}else if(b.vy>40&&A.j<=0&&b.stun<=0){if(b.jumps>0&&(b.y>-90||Math.abs(b.x)>edge+140)){b.press.jump=.05;A.j=.34}else if(b.recs>0&&b.y>-10&&b.jumps<=0){b.press.heavy=.05;A.j=.5}}return}
@@ -112,10 +111,10 @@ if(isShot(b.wp)&&Math.abs(dy)<80&&ad<620){i.y=0;A.t=.12+.25*(1-L);if(ad<95&&Math
 
 /* ---------- drawing ---------- */
 function world(){const keep={...cam};if(V.punch>.005){if(!coarse)cam.z*=1+.085*V.punch;if(!coarse)cam.x=mix(cam.x,V.x,.10*V.punch);if(!coarse)cam.y=mix(cam.y,V.y,.10*V.punch)}paintWorld();Object.assign(cam,keep)}
-function paintWorld(){if(LIM){limitDraw();return}if(imp&&!held()){const z=cam.z;c.setTransform(D*z,0,0,D*z,D*(W/2-cam.x*z),D*(Hh/2-cam.y*z));impactDraw(z);koDraw();return}const z=cam.z,sx=shake&&!calm?rnd(-1,1)*shake*13:0,sy=shake&&!calm?rnd(-1,1)*shake*13:0;background();
+function paintWorld(){if(imp&&!held()){const z=cam.z;c.setTransform(D*z,0,0,D*z,D*(W/2-cam.x*z),D*(Hh/2-cam.y*z));impactDraw(z);koDraw();return}const z=cam.z,sx=shake&&!calm?rnd(-1,1)*shake*13:0,sy=shake&&!calm?rnd(-1,1)*shake*13:0;background();
  c.setTransform(D*z,0,0,D*z,D*(W/2-cam.x*z+sx),D*(Hh/2-cam.y*z+sy));c.drawImage(S0.deck,-550,-300,1100,780);for(const p of SOFT)c.drawImage(S0.plank,p.x-20,p.y-212,230,260);if(S0.d.deckAnim)S0.d.deckAnim(calm?1:time);marksDraw(c);
  for(const f of F)if(!(f.dead>0)&&f.stock>0&&f.show!==false){let gy=null;if(f.y<=2&&Math.abs(f.x)<430)gy=0;for(const p of SOFT)if(f.y<=p.y+2&&f.x>p.x&&f.x<p.x+p.w)gy=p.y;if(gy!=null){const k=clamp(1-(gy-f.y)/420,.25,1);c.fillStyle='rgba(23,19,31,.30)';c.beginPath();c.ellipse(f.x,gy+3,27*k,5.4*k,0,0,TAU);c.fill()}}
- dimScreen();lightsDraw();hotBack();limitGlow();armsBack();layerLiquid(false);fxLayer(c,0);bloom();const o=[...F].sort((a,b)=>(a.m?1:0)-(b.m?1:0));for(const f of o)f.draw();layerLiquid(true);fxLayer(c,1);if(S0.d.front)S0.d.front(calm?1:time);armsFront();numsDraw();
+ dimScreen();lightsDraw();hotBack();armsBack();layerLiquid(false);fxLayer(c,0);bloom();const o=[...F].sort((a,b)=>(a.m?1:0)-(b.m?1:0));for(const f of o)f.draw();layerLiquid(true);fxLayer(c,1);if(S0.d.front)S0.d.front(calm?1:time);armsFront();numsDraw();
  for(const r of rings){const k=r.t/r.d;c.globalAlpha=1-k;c.strokeStyle=r.c;c.lineWidth=(r.w||6)*(1-k)+.5;c.beginPath();c.ellipse(r.x,r.y,r.r+90*Math.sqrt(k)*(r.w?r.w/9:.5),(r.r+90*Math.sqrt(k)*(r.w?r.w/9:.5))*r.fl,0,0,TAU);c.stroke()}c.globalAlpha=1;
  for(const p of parts){const k=p.t/p.d;if(p.star){c.save();c.translate(p.x,p.y);c.rotate(p.a);for(const[q,col]of[[1.18,INK],[1,p.k],[.62,'#fff']]){c.fillStyle=col;c.beginPath();for(let i=0;i<16;i++){const r=p.r*q*(i%2?.36:i%4?.72:1)*(1.1-k*.5);c.lineTo(Math.cos(i/16*TAU)*r,Math.sin(i/16*TAU)*r)}c.fill()}c.restore();continue}c.globalAlpha=(p.al||1)*(p.al?1-k:1);c.fillStyle=p.c;c.beginPath();const s=p.vx||p.vy?Math.min(1.9,1+Math.hypot(p.vx,p.vy)/700):1;c.ellipse(p.x,p.y,p.r*(1-k*.8)*(p.al?1:s),p.r*(1-k*.8)/(p.al?1:s),Math.atan2(p.vy||0,p.vx||1),0,TAU);c.fill()}c.globalAlpha=1;
  for(const b of beams)koBeam(b);
@@ -123,30 +122,26 @@ function paintWorld(){if(LIM){limitDraw();return}if(imp&&!held()){const z=cam.z;
  bend();speedLines();
  // edge pointers for fighters outside the view
  c.setTransform(D,0,0,D,0,0);for(const f of F)if(!(f.dead>0)&&f.stock>0){const x=W/2+(f.x-cam.x)*z,y=Hh/2+(f.y-55-cam.y)*z;if(x<-8||x>W+8||y<-8||y>Hh+8){const X=clamp(x,38,W-38),Y=clamp(y,96,Hh-60);c.fillStyle=INK;c.beginPath();c.arc(X,Y,29,0,TAU);c.fill();c.fillStyle=f.C.liq;c.beginPath();c.arc(X,Y,25,0,TAU);c.fill();c.drawImage(FACE[f.id],X-24,Y-24,48,48)}}
- for(const w of words){const k=w.t/w.d,s=k<.12?mix(2.2,1,k/.12):1;c.save();let z=Math.min(w.z,W*.2,Hh*.2);c.font='400 '+z+'px Bangers,Impact,sans-serif';z*=Math.min(1,W*.86/c.measureText(w.s).width);c.translate(W/2,Math.max(Hh*.30,82+z*.95));/* below the HUD, never wider than the screen */c.scale(s,s);c.globalAlpha=k>.75?(1-k)*4:1;c.font='400 '+z+'px Bangers,Impact,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=16;c.strokeStyle=INK;c.strokeText(w.s,0,0);c.fillStyle=w.c||'#fff';c.fillText(w.s,0,0);c.restore()}comboDraw();cutDraw();koDraw();limitFade()}
+ for(const w of words){const k=w.t/w.d,s=k<.12?mix(2.2,1,k/.12):1;c.save();let z=Math.min(w.z,W*.2,Hh*.2);c.font='400 '+z+'px Bangers,Impact,sans-serif';z*=Math.min(1,W*.86/c.measureText(w.s).width);c.translate(W/2,Math.max(Hh*.30,82+z*.95));/* below the HUD, never wider than the screen */c.scale(s,s);c.globalAlpha=k>.75?(1-k)*4:1;c.font='400 '+z+'px Bangers,Impact,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=16;c.strokeStyle=INK;c.strokeText(w.s,0,0);c.fillStyle=w.c||'#fff';c.fillText(w.s,0,0);c.restore()}comboDraw();cutDraw();koDraw()}
 
 /* ---------- HUD ---------- */
 const FACE={};for(const id in CHARS){FACE[id]=layer(96,96,2,(g)=>{const b=new Body(id);b.loose=true;for(let i=0;i<70;i++)b.step(0,0,1,1/60,0);const J=b.J;g.translate(48-J.H[0]*1.42,48-(J.H[1]-8)*1.42);g.scale(1.42,1.42);g.beginPath();g.arc(J.H[0],J.H[1]-8,33,0,TAU);g.clip();b.draw(g)})}
 const heat=d=>{const s=[[0,'#ffffff'],[35,'#ffe27a'],[75,'#ff9a3c'],[115,'#ef3e36'],[165,'#ff2f6d']];for(let i=1;i<s.length;i++)if(d<s[i][0]){const f=(d-s[i-1][0])/(s[i][0]-s[i-1][0]),h=(a,k)=>parseInt(a.slice(1+k*2,3+k*2),16);return'rgb('+[0,1,2].map(k=>Math.round(mix(h(s[i-1][1],k),h(s[i][1],k),f))).join()+')'}return s[4][1]};
 /* The page is only touched when a value has really changed: rewriting it for every picture was a main reason for the lag. */
-const HUD=[0,1].map(i=>{const e=$('h'+i),q=k=>e.querySelector(k);return{e,name:q('.n'),dmg:q('.d'),lives:q('.s'),bar:q('.lm'),arm:q('.wb'),was:{}}}),HUDB={};
+const HUD=[0,1].map(i=>{const e=$('h'+i),q=k=>e.querySelector(k);return{e,name:q('.n'),dmg:q('.d'),lives:q('.s'),arm:q('.wb'),was:{}}}),HUDB={};
 const onChange=(was,k,v,fn)=>{if(was[k]!==v){was[k]=v;fn(v)}};
 const ARM_ZOOM={katana:.62,hammer:.62,spear:.42,knife:.95,bow:.58,void:.86},ARM_MID={katana:32,hammer:30,spear:28,knife:18,bow:0,void:13};
 function armIcon(w,k){w.hidden=k=='fist';if(k=='fist')return;w.width=w.height=72;const g=w.getContext('2d'),z=ARM_ZOOM[k]||1.1;g.translate(36,36);g.rotate(-.7);g.scale(z,z);g.translate(-(ARM_MID[k]??12),0);armArt(g,k,1,0,[.64,-.77])}
 function hud(){
- onChange(HUDB,'shown',koA||LIM?0:1,v=>$('hud').style.opacity=v);
- F.forEach((f,i)=>{const h=HUD[i],w=h.was,full=f.lim>=1;
+ onChange(HUDB,'shown',koA?0:1,v=>$('hud').style.opacity=v);
+ F.forEach((f,i)=>{const h=HUD[i],w=h.was;
   onChange(w,'name',f.name,v=>h.name.textContent=v);
   onChange(w,'dmg',Math.round(f.dmg),v=>{h.dmg.textContent=v;h.e.style.setProperty('--heat',heat(v))});
   onChange(w,'lives',f.stock,v=>h.lives.innerHTML=[0,1,2].map(k=>`<i class="${k<v?'':'x'}"></i>`).join(''));
-  onChange(w,'bar',Math.round(clamp(f.lim||0)*50),v=>h.bar.style.setProperty('--l',v/50));
-  onChange(w,'full',full,v=>h.bar.classList.toggle('full',v));
-  onChange(w,'key',coarse||f.bot?'':'Press '+(two&&!i?'G':'K')+'!',v=>h.bar.dataset.k=v);
   onChange(w,'arm',f.wp,v=>armIcon(h.arm,v))});
  if(!mine)return;
  onChange(HUDB,'swap',mine.wp=='fist'||!nearPick(mine),v=>$('pk').hidden=v);
  if(!coarse)return;
- onChange(HUDB,'limit',mine.lim>=1,v=>{$('hv').textContent=v?'Limit!':'Heavy';$('hv').classList.toggle('lim',v)});
  onChange(HUDB,'charge',mine.phase=='hold'&&mine.m?Math.round(clamp(mine.ch/.55)*24):0,v=>$('hv').style.setProperty('--q',v/24))}
 
 /* ---------- loop ---------- */
@@ -160,9 +155,9 @@ function fx(dt){liquidFx(dt);armFx(dt);fxTick(dt);for(const l of[parts,rings,bea
 function stillCam(dt){const land=W>Hh,hp=land?46:70,A=F.filter(f=>!(f.dead>0)&&f.stock>0),mx=0,hw=land?880:620;let l=mx-hw,r=mx+hw,t=-390,b=64;const z0=Math.min(W/(r-l),(Hh-hp)/(b-t),1.5);for(const f of A){l=Math.min(l,f.x+20);r=Math.max(r,f.x-20);t=Math.min(t,f.y-20);b=Math.max(b,f.y-50)}
  const z=Math.max(z0*.8,Math.min(z0,W/(r-l),(Hh-hp)/(b-t))),k=state=='intro'?1:1-Math.exp(-2.6*dt),lim=(v,m)=>clamp(v,-m,m);cam.z+=(z-cam.z)*k;cam.x+=(lim((l+r)/2,mx?300:190)-cam.x)*k;cam.y+=(clamp((t+b)/2,-260,-40)-hp/2/cam.z-cam.y)*k}
 function camera(dt){if(coarse)return stillCam(dt);const wide=coarse&&W>Hh,nar=W<700,mg=nar?110:190;let l=nar?-260:-620,r=nar?260:620,t=nar?-260:-400,b=56;for(const f of F)if(!(f.dead>0)&&f.stock>0){const x=clamp(f.x,-760,760),y=clamp(f.y,-560,330);l=Math.min(l,x-mg);r=Math.max(r,x+mg);t=Math.min(t,y-(wide?150:190));b=Math.max(b,y+50)}for(const q of bursts)if(q.k=='up')t=Math.min(t,q.y-q.h*1.45);const hp=wide?46:70,z=clamp(Math.min(W/(r-l),(Hh-hp)/(b-t+(wide?34:60))),.28,1.5),k=1-Math.exp(-4.2*dt);cam.z+=(z-cam.z)*(coarse&&z>cam.z?1-Math.exp(-1.3*dt):k);cam.x+=((l+r)/2-cam.x)*k;cam.y+=((t+b)/2+(hp*.22)/cam.z-cam.y)*k}
-let acc=0;function tick(dt){satanTick(dt);angelTick(dt);if(LIM){limitTick(dt);return}if(held()){cut.t+=dt;return}let d=dt;koTick(dt);if(state=='intro')introTick(dt);if(state=='count'){const o=Math.ceil(countT);countT-=dt;const n=Math.ceil(countT);if(n!=o&&n>0){words.push({s:''+n,t:0,d:.7,z:110,c:'#fff'});snd('count')}if(countT<=0){state='play';words.push({s:'Fight!',t:0,d:.8,z:110,c:'#ffe27a'});snd('go');clip('an_fight',1.1)}}
+let acc=0;function tick(dt){satanTick(dt);angelTick(dt);if(held()){cut.t+=dt;return}let d=dt;koTick(dt);if(state=='intro')introTick(dt);if(state=='count'){const o=Math.ceil(countT);countT-=dt;const n=Math.ceil(countT);if(n!=o&&n>0){words.push({s:''+n,t:0,d:.7,z:110,c:'#fff'});snd('count')}if(countT<=0){state='play';words.push({s:'Fight!',t:0,d:.8,z:110,c:'#ffe27a'});snd('go');clip('an_fight',1.1)}}
  if(state=='ko'){endT-=dt;if(endT<=0)finish()}
- fx(dt);if(stop>0){stop-=dt;d=0}else if(slow>0){slow-=dt;d*=.3}input();acc+=d;let n=0;while(acc>=1/120&&n++<8&&!LIM){sim(1/120);acc-=1/120}if(n>8)acc=0;camera(dt)}
+ fx(dt);if(stop>0){stop-=dt;d=0}else if(slow>0){slow-=dt;d*=.3}input();acc+=d;let n=0;while(acc>=1/120&&n++<8){sim(1/120);acc-=1/120}if(n>8)acc=0;camera(dt)}
 let menuB={};
 let menuN=0;function drawMenu(dt){time+=dt;menuN++;let nth=0;for(const k in menuB){/* phones: the chosen card moves smoothly, the others take turns */if(coarse&&(menuN+nth++)%(k==sel?2:4)&&menuN>8)continue;const m=menuB[k],b=m.b,g=m.c.getContext('2d'),w=m.c.clientWidth,h=m.c.clientHeight,q=Math.min(2,devicePixelRatio||1);if(m.c.width!=Math.round(w*q)){m.c.width=Math.round(w*q);m.c.height=Math.round(h*q)}const on=k==sel||two&&k==sel2,s=Math.sin(time*3.2),w0=on?KINDS[(time/1.3|0)%KINDS.length]:'fist';b.wp=w0;b.loose=on;b.pw=0;b.mood=on?'win':'';const T=on?ps({...WIN,wa:WIN.wa+.05*s}):ps({hy:-48+1.3*s,ln:.14,fx:17,fy:7+s,gx:26,gy:1+s});b.pose=lerpP(b.pose,T,.14);b.blink=(time+m.o)%3<.1?1:0;b.step(0,0,1,1/60,40);g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,w,h);const z=h/(on?216:196);g.translate(w*.46,h-10);g.scale(z,z);b.draw(g)}}
 let stageSel='random';cv.addEventListener('pointerdown',()=>{if(state=='intro'&&introT>.3)introEnd()});
@@ -173,9 +168,9 @@ let last=0,paused=false;function loop(t){/* a 120 Hz screen asks for twice the p
  const dt=Math.min(.04,(t-last)/1000||0);last=t;if(paused){requestAnimationFrame(loop);return}/* slow device: draw at a lower resolution */ft+=(dt*1000-ft)*.05;if(state=='play'&&ft>20.8&&++slowN>40&&res>.5){res*=.8;slowN=0;ft=16;size()}else if(ft<=20.8)slowN=0;tick(dt);world();if(state=='menu')drawMenu(Math.min(.03,dt));else hud();requestAnimationFrame(loop)}
 
 /* ---------- match flow ---------- */
-function start(){audio();fullNow();box.classList.remove('ended');const foe=two?sel2:pick(Object.keys(CHARS).filter(k=>k!=sel));for(const K of KEY)for(const k in K)K[k]=0;F=[new Fighter(sel,-220,1,false),new Fighter(foe,220,-1,!two)];if(two)F.forEach((f,i)=>f.name='P'+(i+1)+' '+f.name);mine=F[0];LIM=null;box.classList.remove('lb');limT=-9;for(const f of F)f.ground=true;shots.length=0;clearLiquid();clearArms();clearFx();clearPower();parts=[];words=[];koA=null;if(stageSel=='random')nextStage();else setStage(stageSel);played=S0.k;introStart();music(S0.k);warmUp();cheer('intro');$('menu').hidden=true;$('end').hidden=true;$('hud').hidden=false;$('touch').hidden=!coarse;screenIs(true);F.forEach((f,i)=>{const k=$('h'+i).querySelector('canvas');k.width=k.height=192;k.getContext('2d').drawImage(FACE[f.id],0,0,192,192);$('h'+i).style.setProperty('--liq',f.C.liq)})}
+function start(){audio();fullNow();box.classList.remove('ended');const foe=two?sel2:pick(Object.keys(CHARS).filter(k=>k!=sel));for(const K of KEY)for(const k in K)K[k]=0;F=[new Fighter(sel,-220,1,false),new Fighter(foe,220,-1,!two)];if(two)F.forEach((f,i)=>f.name='P'+(i+1)+' '+f.name);mine=F[0];for(const f of F)f.ground=true;shots.length=0;clearLiquid();clearArms();clearFx();clearPower();parts=[];words=[];koA=null;if(stageSel=='random')nextStage();else setStage(stageSel);played=S0.k;introStart();music(S0.k);warmUp();cheer('intro');$('menu').hidden=true;$('end').hidden=true;$('hud').hidden=false;$('touch').hidden=!coarse;screenIs(true);F.forEach((f,i)=>{const k=$('h'+i).querySelector('canvas');k.width=k.height=192;k.getContext('2d').drawImage(FACE[f.id],0,0,192,192);$('h'+i).style.setProperty('--liq',f.C.liq)})}
 function finish(){state='end';box.classList.add('ended');letGoAll();koA=null;const w=F.find(f=>f.stock>0),me=w==mine;words.length=0;clip(two||me?'an_win':'an_lose',1.1);if(two)wins[me?0:1]++;$('et').textContent=two?'Player '+(me?1:2)+' wins!':me?'You win!':w.name+' wins';$('ep').textContent=two?'Score: P1 '+wins[0]+' - '+wins[1]+' P2':me?'You knocked '+F[1].name+' off 3 times. Lives left: '+w.stock+'.':'Tip: when your damage turns red, dodge the heavy attacks.';$('end').hidden=false;$('again').focus({preventScroll:true})}
-function menu(){state='menu';setTimeout(()=>{if(state=='menu')nextStage()},120);LIM=null;box.classList.remove('lb');musicSet();box.classList.remove('ended');koA=null;for(const f of F){f.phase='';chargeSound(f)}wins=[0,0];F=[];for(const l of[picks,bombs,clouds,emb,zaps,holy,tips,darts])l.length=0;clearLiquid();clearFx();shots.length=0;mine=null;clearPower();$('end').hidden=true;$('hud').hidden=true;$('touch').hidden=true;$('menu').hidden=false;screenIs(false)}
+function menu(){state='menu';setTimeout(()=>{if(state=='menu')nextStage()},120);musicSet();box.classList.remove('ended');koA=null;for(const f of F){f.phase='';chargeSound(f)}wins=[0,0];F=[];for(const l of[picks,bombs,clouds,emb,zaps,holy,tips,darts])l.length=0;clearLiquid();clearFx();shots.length=0;mine=null;clearPower();$('end').hidden=true;$('hud').hidden=true;$('touch').hidden=true;$('menu').hidden=false;screenIs(false)}
 $('cards').innerHTML=Object.entries(CHARS).map(([k,v])=>`<button class="card" id="card-${k}" data-k="${k}" aria-pressed="${k==sel}" style="--liq:${v.liq}"><canvas></canvas><span class="bdg"></span><b>${v.name}</b><span>${v.tag}</span><em>${['Power','Speed','Weight'].map((n,i)=>`<i>${n}<u style="--v:${v.bars[i]}"></u></i>`).join('')}</em></button>`).join('');
 document.querySelectorAll('.card').forEach((e,i)=>{menuB[e.dataset.k]={b:new Body(e.dataset.k),c:e.querySelector('canvas'),o:i*.7};e.onclick=()=>{const k=e.dataset.k;if(!two)sel=k;else if(who==0){if(k==sel2)sel2=sel;sel=k;who=1}else{if(k==sel)sel=sel2;sel2=k}showMenu()}});
 document.querySelectorAll('#lv button').forEach((e,i)=>e.onclick=()=>{level=i;document.querySelectorAll('#lv button').forEach(x=>x.setAttribute('aria-pressed',x==e))});
@@ -183,9 +178,9 @@ $('go').onclick=start;$('again').onclick=start;$('chg').onclick=menu;/* on -> fi
 const sndMode=n=>{mute=n==2;mOff=n==1;$('mu').textContent=['Sound: on','Sound: no music','Sound: off'][n];musicSet(.1);if(mute)for(const s of[SAT,ANG])if(s.v)hush(s.v)};let sMode=0;try{sMode=+localStorage.getItem('fc-sound')%3||0}catch(e){}$('mu').onclick=()=>{sMode=(sMode+1)%3;sndMode(sMode);try{localStorage.setItem('fc-sound',sMode)}catch(e){}};
 function showMenu(){document.querySelectorAll('.card').forEach(e=>{const k=e.dataset.k,a=k==sel,b=two&&k==sel2;e.setAttribute('aria-pressed',a||b);e.querySelector('.bdg').innerHTML=two?(a?'<s>P1</s>':'')+(b?'<s>P2</s>':''):''});
  [...$('md').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==+two));[...$('pp').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==who));$('pp').hidden=!two;$('lv').hidden=two;
- $('help').innerHTML=two?'<b>Player 1:</b> A/D move, W jump, S down, F light, G heavy, H dodge, R swap weapon.<br><b>Player 2:</b> arrow keys move and jump, J light, K heavy, L dodge, I swap weapon.<br>Hold heavy to charge. With a full yellow bar, heavy is a Limit Break. Weapons fall from the sky: walk into one to grab it.'
- :coarse?'Walk into a falling weapon to grab it. Push the stick up to jump, and again in the air to go higher. Hold Heavy to charge. When your yellow bar is full, tap Limit! for a full-screen attack. Stick down + attack does a low move. 2 Players needs a computer keyboard.'
- :'Weapons fall from the sky: walk into one to grab it. It breaks when its bar runs out. A/D move, W jump, S down, J light, K heavy (hold to charge), L dodge, E swap weapon. When your yellow bar is full, press K for a full-screen Limit Break. Knock your opponent off the stage.'}
+ $('help').innerHTML=two?'<b>Player 1:</b> A/D move, W jump, S down, F light, G heavy, H dodge, R swap weapon.<br><b>Player 2:</b> arrow keys move and jump, J light, K heavy, L dodge, I swap weapon.<br>Hold heavy to charge. Weapons fall from the sky: walk into one to grab it.'
+ :coarse?'Walk into a falling weapon to grab it. Push the stick up to jump, and again in the air to go higher. Hold Heavy to charge. Stick down + attack does a low move. 2 Players needs a computer keyboard.'
+ :'Weapons fall from the sky: walk into one to grab it. It breaks when its bar runs out. A/D move, W jump, S down, J light, K heavy (hold to charge), L dodge, E swap weapon. Knock your opponent off the stage.'}
 [...$('md').children].forEach((e,i)=>e.onclick=()=>{two=!!i;who=0;if(sel==sel2)sel2=Object.keys(CHARS).find(k=>k!=sel);showMenu()});[...$('pp').children].forEach((e,i)=>e.onclick=()=>{who=i;showMenu()});
 
 /* ---------- controls ---------- */

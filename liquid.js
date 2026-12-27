@@ -9,7 +9,7 @@ function liquidStep(f,dt){const J=f.b.J,C=f.E;if(!J||f.dead>0)return;const atk=f
  if(f.phase=='hold'){if(!f.full&&q>=1){f.full=true;snd('full');shake=Math.max(shake,.4);fullFx(f);}}
 }
 /* a heavy attack lets go: geyser, tidal wave or whirl. The first two parts of a burst really hit what they touch */
-function release(f){if(f.lim>=1&&qOf(f)>=.9&&limitStart(f))return;const q=qOf(f),C=f.E,m={...(f.m.real?MOVES[f.m.real]:f.m),el:f.wp,E:f.E,pow:f.power},x=f.x,y=f.y,F0=f.f,b={x,y,f:F0,q,C,t:0,o:f,m,p:1+f.ch*.75,set:f.hitset,ph:rnd(0,9)};f.full=false;shake=Math.max(shake,.3+.55*q);snd('splash',.6+q);if(q>.9)stop=Math.max(stop,.06);
+function release(f){const q=qOf(f),C=f.E,m={...(f.m.real?MOVES[f.m.real]:f.m),el:f.wp,E:f.E,pow:f.power},x=f.x,y=f.y,F0=f.f,b={x,y,f:F0,q,C,t:0,o:f,m,p:1+f.ch*.75,set:f.hitset,ph:rnd(0,9)};f.full=false;shake=Math.max(shake,.3+.55*q);snd('splash',.6+q);if(q>.9)stop=Math.max(stop,.06);
  if(m.fx=='up'&&f.wp=='bow'){bursts.push({...b,k:'rain',x:x+F0*(120+50*q),w:95+60*q,h:300,d:1.15,win:[.26,.80],hit:[-(95+60*q),95+60*q,-300,0]})}
  else if(m.fx=='up'&&f.wp=='void'){const w=80+62*q;bursts.push({...b,k:'hole',x:x+F0*78,y:y-88,w,h:w,d:.95,win:[.44,.62],hit:[-w,w,-w,w+30]})}
  else if(m.fx=='up'){const w=28+26*q,h=135+135*q,X=x+F0*20;bursts.push({...b,k:'up',x:X,w,h,d:.62,hit:[-w*1.3,w*1.3,-h,0]});}
