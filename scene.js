@@ -50,5 +50,5 @@ STAGE.jungle.motes=t=>{for(const m of MOTE){const x=((m.x+t*.012*m.s)%1)*(W+60)-
 let S0={};function setStage(k){if(S0.k==k)return;const d=STAGE[k];seed=11;for(const n of['back','mid','near','deck','plank'])if(S0[n]){S0[n].width=1;S0[n]=null}S0={k,d,back:d.back(),mid:d.mid(),near:d.near(),deck:d.deck(),plank:d.plank()}}
 /* back, middle and near layers slide at different speeds; Anim functions paint moving things in the layer's own 1600 x 900 space */
 function scenery(){const ox=cam.x/900,oy=(cam.y+90)/700,d=S0.d,put=(im,over,k,anim)=>{const s=Math.max(W*over/1600,Hh*over/900)*mix(1,clamp(cam.z,.6,1.4),k*.25),w=1600*s,h=900*s,mx=(w-W)/2,my=(h-Hh)/2,x=-mx-clamp(ox*k,-1,1)*mx,y=-my-clamp(oy*k,-1,1)*my;c.drawImage(im,x,y,w,h);if(anim){c.save();c.translate(x,y);c.scale(s,s);anim(calm?1:time);c.restore()}};
- c.setTransform(D,0,0,D,0,0);put(S0.back,1.12,.3,d.backAnim);put(S0.mid,1.16,.6,d.midAnim);put(S0.near,1.24,1,d.nearAnim);if(d.motes)d.motes(calm?1:time)}
+ c.setTransform(D,0,0,D,0,0);put(S0.back,1.05,.3,d.backAnim);put(S0.mid,1.08,.6,d.midAnim);put(S0.near,1.14,1,d.nearAnim);if(d.motes)d.motes(calm?1:time)}
 const DOT=layer(32,32,1,g=>glow(g,16,16,16,'#fffbd0'));const glowDot=(x,y,r,a)=>{c.globalAlpha=a;c.drawImage(DOT,x-r,y-r,2*r,2*r);c.globalAlpha=1};
