@@ -1,19 +1,19 @@
 /* Story: Kuro Oni against thirteen fighters, from Ronin to Ajasur. l = how clever the enemy is, hard = how strong his hits are,
    a = what the enemy says before the fight, b = what Kuro Oni answers. */
 const STORY=[
- {id:'kaze',map:'jungle',l:.30,hard:.70,a:'Nobody walks through my forest, demon.',b:'Then show me how you stop me.'},
- {id:'pahaad',map:'jungle',l:.36,hard:.72,a:'I crush rocks before breakfast!',b:'Rocks do not hit back.'},
- {id:'chingari',map:'angel',l:.42,hard:.75,a:'Heaven has closed its gates to you.',b:'I only need the road below it.'},
- {id:'dhund',map:'grave',l:.48,hard:.78,a:'You blink, I win.',b:'I stopped blinking years ago.'},
- {id:'bull',map:'jungle',l:0.5,hard:0.66,a:'My axe wants to know your name.',b:'It will remember it.'},
- {id:'nazar',map:'grave',l:0.6,hard:0.88,a:'All my eyes have seen you lose.',b:'Then close them. This will hurt.'},
- {id:'baaz',map:'angel',l:.62,hard:.86,a:'Pick a card. It will be your last one!',b:'I did not come here to play.'},
- {id:'him',map:'angel',l:.67,hard:.88,a:'Kneel, and the cold will be kind to you.',b:'I have walked through worse winters.'},
- {id:'gul',map:'jungle',l:.72,hard:.90,a:'Every rose here was once a hero.',b:'Nobody ever called me a hero.'},
- {id:'yan',map:'satan',l:0.76,hard:0.75,a:'INTRUDER FOUND. FURNACE AT FULL HEAT.',b:'Good. My blade was getting cold.'},
- {id:'jaal',map:'grave',l:.84,hard:.95,a:'You have been in my web since this morning.',b:'And you still waited to come down?'},
- {id:'kaal',map:'satan',l:0.88,hard:0.94,a:'Your time is over, Kuro Oni.',b:'Then I will take some of yours.'},
- {id:'aja',map:'satan',l:0.96,hard:0.84,a:'You left my army for this, general?',b:'I came back for the crown, Ajasur.'}];
+ {id:'kaze',map:'jungle',l:0.3,hard:0.7,a:'Nobody walks through my forest, demon.',b:'Then show me how you stop me.'},
+ {id:'pahaad',map:'jungle',l:0.36,hard:0.66,a:'I crush rocks before breakfast!',b:'Rocks do not hit back.'},
+ {id:'chingari',map:'angel',l:0.41,hard:0.7,a:'Heaven has closed its gates to you.',b:'I only need the road below it.'},
+ {id:'dhund',map:'grave',l:0.46,hard:0.74,a:'You blink, I win.',b:'I stopped blinking years ago.'},
+ {id:'bull',map:'jungle',l:0.47,hard:0.58,a:'My horns want to know your name.',b:'They will remember it.'},
+ {id:'nazar',map:'grave',l:0.56,hard:0.74,a:'All my eyes have seen you lose.',b:'Then close them. This will hurt.'},
+ {id:'baaz',map:'angel',l:0.59,hard:0.72,a:'Pick a card. It will be your last one!',b:'I did not come here to play.'},
+ {id:'him',map:'angel',l:0.65,hard:0.78,a:'Kneel, and the cold will be kind to you.',b:'I have walked through worse winters.'},
+ {id:'gul',map:'jungle',l:0.68,hard:0.7,a:'Every rose here was once a hero.',b:'Nobody ever called me a hero.'},
+ {id:'yan',map:'satan',l:0.74,hard:0.68,a:'INTRUDER FOUND. FURNACE AT FULL HEAT.',b:'Good. I was getting cold.'},
+ {id:'jaal',map:'grave',l:0.78,hard:0.7,a:'You have been in my web since this morning.',b:'And you still waited to come down?'},
+ {id:'kaal',map:'satan',l:0.84,hard:0.75,a:'Your time is over, Kuro Oni.',b:'Then I will take some of yours.'},
+ {id:'aja',map:'satan',l:0.91,hard:0.78,a:'You left my army for this, general?',b:'I came back for the crown, Ajasur.'}];
 const HEROID='oni',ENDING='Kuro Oni breaks the Crown of Fate in two. From today nobody knows who will win before the fight begins.';
 /* prog = how many story fights are won; -1 = the story was never opened */
 let prog=-1,chap=0;
