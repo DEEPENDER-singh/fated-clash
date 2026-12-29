@@ -189,13 +189,13 @@ addEventListener('keyup',e=>{const q=(two?DUO:SOLO)[e.code];if(q)KEY[q[0]][q[1]]
 /* ---------- phone: layout, stick, buttons, pause ---------- */
 const coarse=matchMedia('(pointer:coarse)').matches||innerWidth<700,box=document.querySelector('main'),stick={on:false,x:0,y:0},pad=$('pad'),sk=$('stick'),kn=sk.firstElementChild;
 /* side = the whole game is turned a quarter so a phone locked upright can be held sideways */
-let side=false,skx=0,sky=0;try{side=coarse&&localStorage.getItem('tt-side')=='1'}catch(e){}
+/* phones and tablets always play sideways: held upright, the picture is turned, so people turn the phone, even when its own turning is switched off */
+const side=matchMedia('(pointer:coarse)').matches;let skx=0,sky=0,turnT=0,wasUp=false;
 const upright=()=>innerWidth<innerHeight;
-function layout(){const r=side&&upright(),st=box.style;box.classList.toggle('side',r);
+function layout(){/* the keyboard makes the screen low; that is not a turned phone */if(side&&document.activeElement&&document.activeElement.id=='nmi')return;const r=side&&upright(),st=box.style;if(r&&!wasUp){$('turn').hidden=false;clearTimeout(turnT);turnT=setTimeout(()=>{$('turn').hidden=true},2600)}if(!r)$('turn').hidden=true;wasUp=r;box.classList.toggle('side',r);
  /* sizes in plain pixels: some phone browsers get vh, dvh and vw wrong inside a frame */
- if(r){st.width=innerHeight+'px';st.height=innerWidth+'px';st.webkitTransform=st.transform='translate('+innerWidth+'px,0) rotate(90deg)'}else st.width=st.height=st.transform=st.webkitTransform='';const w=box.clientWidth,h=box.clientHeight;box.classList.toggle('narrow',w<640);box.classList.toggle('short',h<560);box.classList.toggle('port',coarse&&h>w);box.classList.toggle('ph',coarse);box.classList.toggle('wide',coarse&&w>h);box.classList.toggle('tiny',coarse&&w>h&&h<340);$('vwB').hidden=$('pvw').hidden=$('rt').hidden=!coarse||!upright();[...$('vw').children].forEach((e,i)=>e.setAttribute('aria-pressed',i==+side));$('pvw').textContent=side?'Upright view':'Sideways view';if(window.lobbyLay)lobbyLay()}
-function setSide(v){side=v;try{localStorage.setItem('tt-side',v?'1':'0')}catch(e){}layout()}
-[...$('vw').children].forEach((e,i)=>e.onclick=()=>setSide(!!i));$('pvw').onclick=$('rt').onclick=()=>setSide(!side);
+ if(r){st.width=innerHeight+'px';st.height=innerWidth+'px';st.webkitTransform=st.transform='translate('+innerWidth+'px,0) rotate(90deg)'}else st.width=st.height=st.transform=st.webkitTransform='';const w=box.clientWidth,h=box.clientHeight;box.classList.toggle('narrow',w<640);box.classList.toggle('short',h<560);box.classList.toggle('port',coarse&&h>w);box.classList.toggle('ph',coarse);box.classList.toggle('wide',coarse&&w>h);box.classList.toggle('tiny',coarse&&w>h&&h<340);if(window.lobbyLay)lobbyLay()}
+$('turn').onclick=()=>{$('turn').hidden=true};$('nmi').addEventListener('blur',()=>setTimeout(layout,350));
 const screenIs=play=>{box.classList.toggle('play',play);$('ps').hidden=!play;if(!play)pause(false)};
 /* touch point in the game's own, possibly turned, space */
 const spot=e=>{if(box.classList.contains('side'))return[e.clientY,innerWidth-e.clientX];const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -215,7 +215,7 @@ if(coarse){const no={passive:false},stop=e=>{if(e.cancelable)e.preventDefault()}
 /* the touch controls go away with the match, so nothing may stay pressed */
 function letGoAll(){stick.on=false;stick.up=false;stick.x=stick.y=skx=sky=0;kn.style.transform=sk.style.transform='';for(const K of KEY)for(const k in K)K[k]=0;document.querySelectorAll('#touch .on').forEach(b=>b.classList.remove('on'))}
 /* first match on a phone held sideways: full screen, as the browser bar takes a quarter of the height. Asked once only */
-let fullAsked=false;function fullNow(){const e=document.documentElement;if(!coarse||fullAsked||!document.fullscreenEnabled||document.fullscreenElement||(upright()&&!side))return;fullAsked=true;try{e.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}}
+let fullAsked=false;function fullNow(){const e=document.documentElement;if(!coarse||fullAsked||!document.fullscreenEnabled||document.fullscreenElement)return;fullAsked=true;try{e.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}}
 function pause(v){if(v&&!$('prd').hidden)return;if(v&&!(state=='play'||state=='count'||state=='intro'))return;paused=v;hushAll();$('pz').hidden=!v;if(v){for(const K of KEY)for(const k in K)K[k]=0;const s=state;state='';F.forEach(chargeSound);state=s;$('rs').focus({preventScroll:true})}}
 $('ps').onclick=()=>pause(true);$('rs').onclick=()=>pause(false);$('pq').onclick=()=>{pause(false);menu()};
 addEventListener('keydown',e=>{if((e.key=='Escape'||e.key=='p'||e.key=='P')&&!e.repeat&&state!='menu')pause(!paused)});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);hushAll()});
