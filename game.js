@@ -167,7 +167,7 @@ let stageSel='random';cv.addEventListener('pointerdown',()=>{if(state=='intro'&&
 /* a random stage is chosen and painted while the menu is open, so Fight starts at once */
 let played='';const stageKeys=Object.keys(STAGE),nextStage=()=>{if(stageSel=='random'&&(!S0.k||S0.k==played))setStage(pick(stageKeys.filter(k=>k!=played)))};nextStage();
 let last=0,paused=false;function loop(t){/* a 120 Hz screen asks for twice the pictures; every second one is enough, and the phone stays cool */if(t-last<9.5&&(coarse||ft>10)){requestAnimationFrame(loop);return}
- const dt=Math.min(.04,(t-last)/1000||0);last=t;if(paused){requestAnimationFrame(loop);return}/* slow device: draw at a lower resolution */ft+=(dt*1000-ft)*.05;if(state=='play'&&ft>20.8&&++slowN>40&&res>.5){res*=.8;slowN=0;ft=16;size()}else if(ft<=20.8)slowN=0;if(state=='menu'){/* the home screen covers the stage, so the stage is not drawn */time+=dt;drawLobby(dt)}else{tick(dt);if(prac)pracTick(dt);if(story>=0)storyTick(dt);world();hud()}requestAnimationFrame(loop)}
+ const dt=Math.min(.04,(t-last)/1000||0);last=t;if(paused){requestAnimationFrame(loop);return}/* slow device: draw at a lower resolution */ft+=(dt*1000-ft)*.05;if(state=='play'&&ft>20.8&&++slowN>40&&res>.5){res*=.8;slowN=0;ft=16;size()}else if(ft<=20.8)slowN=0;if(state=='menu'){/* the home screen covers the stage, so the stage is not drawn */time+=dt;drawLobby(dt)}else try{tick(dt);if(prac)pracTick(dt);if(story>=0)storyTick(dt);world();hud()}catch(e){/* one bad picture must never stop the game: start the next one clean */console.error(e);size()}requestAnimationFrame(loop)}
 
 /* ---------- match flow ---------- */
 let twoWas=false;
