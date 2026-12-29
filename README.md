@@ -4,10 +4,14 @@ A 2D platform fighting game that runs in the browser, on phone and computer.
 
 **Play:** https://deepender-singh.github.io/fated-clash/
 
-- Four fighters: Ronin (samurai), Goon (fighter), Holy Angel (angel) and Plasma (ninja)
+- Story: Kuro Oni against thirteen fighters, from Ronin to Ajasur, with a few words before every fight. How far you are is remembered on the device
+- Four fighters from the start: Ronin (samurai), Crusher (fighter), Holy Angel (angel) and Plasma (ninja)
+- Ten bosses: Kuro Oni comes with the story, the others (Gorhan, Nazar, Baazigar, Himraj, Gulnaar, Yantra, Jaal, Kaal, Ajasur) are unlocked by beating them. Each has an own weapon and a special power on a full charge
 - Weapons fall from the sky and break after some use: katana, hammer, spear, knife, frost bow, black hole knuckles, bomb and poison bomb
 - Four stages: jungle, graveyard, Angel Eye and Satan's Home
 - Play against the computer, or 2 players on one keyboard
+- Practice mode: seven short lessons against a dummy
+- Your own name, shown in every fight
 
 ## Controls
 
@@ -25,7 +29,13 @@ Plain HTML, CSS and JavaScript. Open `index.html` to run it.
 
 | File | What is in it |
 | --- | --- |
-| `index.html` | The page: menu, names and bars, touch buttons, styles |
+| `index.html` | The page: screens, names and bars, touch buttons, styles |
+| `lobby.js`, `lobby.css` | Home screen, character screen, panels, player name |
+| `hero.js` | The moving fighter on the round platform |
+| `practice.js` | The lessons and the dummy |
+| `bosses.js`, `bosses2.js`, `bosses3.js` | How the ten bosses are painted, their weapons and numbers |
+| `bosspower.js` | The special power of each boss, their colours, voices and arrival sounds |
+| `story.js` | The thirteen story fights, what is said, what is unlocked |
 | `game.js` | Fighters, bot, camera, bars, main loop, controls |
 | `art.js`, `figure.js`, `cast.js` | How a fighter is built and painted |
 | `scene.js`, `stages.js`, `angel.js`, `satan.js` | The stages. `background()` in `scene.js` paints them |

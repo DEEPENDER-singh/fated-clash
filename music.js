@@ -3,6 +3,8 @@
 const LOUD=.08;
 /* bpm, chords as notes (60 = middle C), a slow melody, one letter per half beat: . is a rest, a-j are notes of the scale; low = the beats (0-8) of a soft, heart-like drum */
 const TUNES={
+ /* the home screen: slow war drums under a flute */
+ home:{bpm:84,ch:[[38,57,62,65],[34,58,62,65],[36,55,60,64],[33,57,61,64]],sc:[69,72,74,77,79,81],mel:'c...d.c.a.......'+'c...d.e.d.......'+'f...e.d.c...d...'+'c...a...........',low:[0,1.5,2,4,5.5,6,7],tone:'flute'},
  jungle:{bpm:76,ch:[[45,57,60,64],[41,57,60,65],[48,55,60,64],[43,55,59,62]],sc:[69,72,74,76,79,81],mel:'a..c..d...e..d..'+'c..a......c.d...'+'e..d..c...a..c..'+'d.......c...a...',low:[0,3,4,7],tone:'flute'},
  grave:{bpm:62,ch:[[38,57,62,65],[46,58,62,65],[43,55,58,62],[45,57,61,64]],sc:[74,76,77,81,82,86],mel:'a...c...d...c...'+'e...d.......c...'+'e...c...a...b...'+'b.......a.......',low:[0,4],tone:'bell'},
  angel:{bpm:66,ch:[[41,57,60,64],[43,55,59,62],[40,55,59,64],[45,57,60,64]],sc:[72,74,76,79,81,84],mel:'a.c.d...f...d...'+'b.d.e...d.......'+'a.c.d...e.d.c...'+'c.......b.a.....',low:[],tone:'bell'},

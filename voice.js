@@ -13,9 +13,11 @@ let vOut=null;const vBus=()=>{if(!vOut){vOut=AC.createDynamicsCompressor();vOut.
 function clip(k,g=1,r=1,at=0){if(!synthOn()||!VB[k])return null;const t=AC.currentTime+at,s=AC.createBufferSource(),h=AC.createGain();s.buffer=VB[k];s.playbackRate.value=r;h.gain.setValueAtTime(g,t);s.connect(h).connect(vBus());s.start(t);return{s,h,end:t+VB[k].duration/r}}
 const hush=(c,f=.05)=>{if(!c)return;const t=AC.currentTime;c.h.gain.cancelScheduledValues(t);c.h.gain.setTargetAtTime(.0001,t,f/2);try{c.s.stop(t+f*4)}catch(e){}};
 /* one mouth per fighter: a new shout ends the old one, a small one never cuts a big one */
+/* bosses borrow a voice, deeper or higher */
+const VOX={};
 const RANK={a:1,h:2,s:3,e:3,k:4};
 const SHOUTS={},shouts=p=>SHOUTS[p]||(SHOUTS[p]=Object.keys(CLIPS).filter(n=>n.startsWith(p)));
-function say(f,k,g=.9){if(!synthOn())return;const now=AC.currentTime,v=f.vo;if(v&&now<v.end-.05&&RANK[k]<v.rank)return;const L=shouts(f.id+'_'+k);let n=pick(L);if(L.length>1&&n==f.voN)n=L[(L.indexOf(n)+1)%L.length];f.voN=n;hush(v);const c=clip(n,g,k=='e'?1:rnd(.96,1.05));if(c){c.rank=RANK[k];f.vo=c}}
+function say(f,k,g=.9){if(!synthOn())return;const now=AC.currentTime,v=f.vo;if(v&&now<v.end-.05&&RANK[k]<v.rank)return;const vx=VOX[f.id]||[f.id,1],L=shouts(vx[0]+'_'+k);let n=pick(L);if(L.length>1&&n==f.voN)n=L[(L.indexOf(n)+1)%L.length];f.voN=n;hush(v);const c=clip(n,g,vx[1]*(k=='e'?1:rnd(.96,1.05)));if(c){c.rank=RANK[k];f.vo=c}}
 /* an attack begins */
 function sayMove(f){const m=f.m;if(m.ch&&f.ch>=.5)say(f,'s',1);else if(m.ch||Math.random()<.62)say(f,'a',m.ch?.95:.75)}
 function sayHit(e,big,v){const b=big||v>760;clip('p'+(Math.random()*5|0),b?.8:.62,rnd(.9,1.1));if(b)clip('b'+(Math.random()*3|0),.95,rnd(.92,1.06));if(b||Math.random()<.7)say(e,'h',b?.95:.75)}

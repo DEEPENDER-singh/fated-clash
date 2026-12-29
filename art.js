@@ -7,10 +7,11 @@ const shade=(h,k)=>{const n=parseInt(h.slice(1),16),f=c=>Math.round(clamp(k<0?c*
 
 const CHARS={
  kaze:{name:'Ronin',tag:'Samurai, balanced',skin:'#e8b795',hair:'#20222f',hairHi:'#4a5276',main:'#2b3566',trim:'#17c79a',pants:'#434b7a',belt:'#a3263f',liq:'#17c79a',hi:'#d9fff1',eye:'#17c79a',bulk:1,leg:1,spd:1,pow:1,wt:1,atk:1,bars:[3,4,3]},
- pahaad:{name:'Goon',tag:'Fighter, strongest',skin:'#c08358',hair:'#2a1c1c',hairHi:'#c2541e',main:'#2c2430',trim:'#ffb03a',pants:'#5a2030',belt:'#c2382e',liq:'#ff9d1e',hi:'#fff0bf',eye:'#b5561a',bulk:1.32,leg:.96,spd:.88,pow:1.15,wt:1.2,atk:1.07,bars:[5,2,5]},
+ pahaad:{name:'Crusher',tag:'Fighter, strongest',skin:'#c08358',hair:'#2a1c1c',hairHi:'#c2541e',main:'#2c2430',trim:'#ffb03a',pants:'#5a2030',belt:'#c2382e',liq:'#ff9d1e',hi:'#fff0bf',eye:'#b5561a',bulk:1.32,leg:.96,spd:.88,pow:1.15,wt:1.2,atk:1.07,bars:[5,2,5]},
  chingari:{name:'Holy Angel',tag:'Angel, agile',skin:'#f3cdae',hair:'#f3d98c',hairHi:'#fff8d8',main:'#fbf6ea',trim:'#f0c25a',pants:'#fbf6ea',belt:'#ffffff',liq:'#ffd75e',hi:'#fffdf0',eye:'#2f9fe0',bulk:.88,leg:1.03,spd:1.06,pow:.96,wt:.92,atk:.98,bars:[3,4,2]},
  dhund:{name:'Plasma',tag:'Ninja, fastest',skin:'#d9b193',hair:'#1a1d38',hairHi:'#4c5794',main:'#262c56',trim:'#3aa8ff',pants:'#1b2046',belt:'#39436f',liq:'#3aa8ff',hi:'#dff6ff',eye:'#7fe0ff',bulk:.94,leg:1,spd:1.18,pow:.9,wt:.88,atk:.92,bars:[2,5,2]}};
 const GRIP={katana:[-12],hammer:[-20],spear:[-26]};
+/* weapons on a long pole are carried like the hammer */const POLE=k=>k=='hammer'||k=='axe'||k=='crook'||k=='scythe';
 
 /* pose: hip x y, lean, head, front foot x y a, back foot x y a, front hand x y, back hand x y, weapon angle, whole-body turn */
 const K=['hx','hy','ln','hd','ax','ay','aa','bx','by','ba','fx','fy','gx','gy','wa','r'];
@@ -19,7 +20,7 @@ const lerpP=(a,b,f)=>{const o={};for(const k of K)o[k]=a[k]+(b[k]-a[k])*f;return
 const FALL=ps({hy:-54,ln:.02,ax:12,ay:-8,aa:.5,bx:-14,by:-2,ba:.8,fx:24,fy:4,gx:-20,gy:0,wa:-1.0}),RISE=ps({hy:-54,ln:.16,ax:16,ay:-28,aa:.2,bx:-12,by:-4,ba:.9,fx:14,fy:22,gx:-18,gy:16,wa:-2.3}),
  HURT=ps({hx:-4,hy:-46,ln:-.42,hd:-.3,ax:22,ay:-6,aa:-.4,bx:-10,by:0,ba:0,fx:20,fy:-8,gx:12,gy:-14,wa:-1.4}),DODGE=ps({hy:-38,ln:.5,hd:.1,ax:18,ay:-6,aa:.2,bx:-22,by:-2,ba:.6,fx:8,fy:22,gx:0,gy:22,wa:-2.7}),WIN=ps({ln:-.04,hd:-.12,ax:15,bx:-15,fx:18,fy:-34,gx:-13,gy:27,wa:-1.35}),WALL=ps({hy:-50,ln:-.1,ax:14,ay:-24,aa:-1.2,bx:10,by:-4,ba:-1.2,fx:-10,fy:20,gx:20,gy:-14,wa:2.2});
 const runPose=(p,w)=>{const leg=q=>{q=((q%1)+1)%1;if(q<.42){const f=q/.42;return[mix(27,-29,f),0,f>.7?(f-.7)*2.2:0]}const f=(q-.42)/.58;return[mix(-29,27,ease(f)),-34*Math.sin(Math.PI*Math.pow(f,.8)),mix(1.1,-.25,f)]},a=leg(p),b=leg(p+.5),s=Math.sin(p*TAU);
- return{hx:2,hy:-46-3.5*Math.cos(p*TAU*2),ln:.42,hd:-.20,ax:a[0],ay:a[1],aa:a[2],bx:b[0],by:b[1],ba:b[2],...(noGrip(w)?{fx:-16*s+6,fy:22,gx:18*s+4,gy:22,wa:.4}:{fx:-17+4*s,fy:25,gx:18+9*s,gy:19,wa:w=='hammer'?-2.5:2.92+.06*s}),r:0}};
+ return{hx:2,hy:-46-3.5*Math.cos(p*TAU*2),ln:.42,hd:-.20,ax:a[0],ay:a[1],aa:a[2],bx:b[0],by:b[1],ba:b[2],...(noGrip(w)?{fx:-16*s+6,fy:22,gx:18*s+4,gy:22,wa:.4}:{fx:-17+4*s,fy:25,gx:18+9*s,gy:19,wa:POLE(w)?-2.5:2.92+.06*s}),r:0}};
 
 /* attacks: timing in seconds, sw = weapon sweep, mv = push, a = launch angle in degrees (90 = up) */
 const A=(o)=>o,MOVES={
@@ -73,7 +74,7 @@ const hexC={};function hex(h,k){const key=h+k;if(hexC[key])return hexC[key];cons
 const HS=1.28;
 const grad=(c,x0,y0,x1,y1,...s)=>{const g=c.createLinearGradient(x0,y0,x1,y1);s.forEach((v,i)=>g.addColorStop(i/(s.length-1),v));return g};
 const near0=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
-const SW=460,SH=372,SX=230,SY=292,big=document.createElement('canvas');big.width=SW*3;big.height=SH*3;const bg=big.getContext('2d'),edgeC=document.createElement('canvas');edgeC.width=424;edgeC.height=284;const eg=edgeC.getContext('2d');
+const SW=460,SH=412,SX=230,SY=332,big=document.createElement('canvas');big.width=SW*3;big.height=SH*3;const bg=big.getContext('2d'),edgeC=document.createElement('canvas');edgeC.width=424;edgeC.height=284;const eg=edgeC.getContext('2d');
 /* Painting a body takes hundreds of strokes. mode 0: paint it (menu, big scenes). 1: paint it and keep the finished picture.
    2: show the picture kept from the last time at the place where the body is now. */
 Body.prototype.draw=function(c,mode=0){if(!this.J)return;const m=c.getTransform(),z=this.sc||1,s=clamp(Math.hypot(m.a,m.b)*z,.5,3),w=Math.ceil(SW*s),h=Math.ceil(SH*s);
